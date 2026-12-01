@@ -274,20 +274,22 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       <h2>مارک‌آپ (سود روی قیمت خرید)</h2>
       <div class="price" id="mk-price"></div>
       <div class="detail">مبلغ سود: <b id="mk-profit"></b></div>
-      <div class="detail">سود واقعی: <b id="mk-real"></b></div>
+      <div class="detail">درصد سود واقعی: <b id="mk-real"></b></div>
       <div id="mk-disc" hidden>
         <div class="detail">قیمت پس از تخفیف: <b id="mk-after"></b></div>
         <div class="detail">سود پس از تخفیف: <b id="mk-aprofit"></b></div>
+        <div class="detail">درصد سود نهایی: <b id="mk-afinal"></b></div>
       </div>
     </div>
     <div class="result" id="res-mg">
       <h2>مارجین (سود روی قیمت فروش)</h2>
       <div class="price" id="mg-price"></div>
       <div class="detail">مبلغ سود: <b id="mg-profit"></b></div>
-      <div class="detail">سود واقعی: <b id="mg-real"></b></div>
+      <div class="detail">درصد سود واقعی: <b id="mg-real"></b></div>
       <div id="mg-disc" hidden>
         <div class="detail">قیمت پس از تخفیف: <b id="mg-after"></b></div>
         <div class="detail">سود پس از تخفیف: <b id="mg-aprofit"></b></div>
+        <div class="detail">درصد سود نهایی: <b id="mg-afinal"></b></div>
       </div>
     </div>
   </div>
@@ -452,6 +454,8 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       const after = base * (1 - d / 100);
       setMoney(id + '-after', after);
       setMoney(id + '-aprofit', after - cost);
+      const fp = after - cost;
+      setText(id + '-afinal', after === 0 ? '—' : (fp < 0 ? '−' : '') + fmt(Math.abs(fp / after) * 100) + '٪');
       box.classList.toggle('loss', after - cost < 0);
     }
   }
