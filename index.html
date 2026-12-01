@@ -162,7 +162,11 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   .detail { font-size: 14px; color: var(--res-muted); margin-top: 4px; }
   .detail b { color: var(--res-good); direction: ltr; unicode-bidi: embed; }
   .loss b, .loss .price { color: var(--bad); }
-  .err { color: var(--bad); font-size: 14px; min-height: 22px; padding-bottom: 8px; }
+  .err { color: var(--bad); font-size: 14px; line-height: 1.7; padding: 8px 0 4px; }
+  .err:empty { display: none; }
+  .seg.invalid + .err { padding-top: 0; }
+  .invalid { border-color: var(--bad) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 18%, transparent); }
+  input.invalid { border: 1px solid var(--bad); border-radius: 12px; padding: 4px 12px; }
   details { margin-bottom: 14px; padding: 0 4px; }
   summary { cursor: pointer; color: var(--muted); font-size: 14px; padding: 8px 0; }
   .hint, .explain { font-size: 13px; color: var(--muted); line-height: 1.9; }
@@ -213,6 +217,8 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
 .tmenu button.ac.on{border-color:var(--fg)}
 .tmenu button.ac:hover{background:var(--st)}
 .tdot{width:18px;height:18px;border-radius:50%;flex:none;border:1px solid color-mix(in srgb,#000 18%,transparent)}
+  .foot { width: 100%; margin: 24px auto 0; padding: 10px 16px; text-align: center; font-size: 14px; color: var(--muted); background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+  .foot b { color: var(--text); }
 </style>
 </head>
 <body>
@@ -245,7 +251,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     </div>
     <div class="field">
       <label for="pct">سود (درصد)</label>
-      <div class="seg" role="group" aria-label="نوع سود">
+      <div class="seg" id="pm-seg" role="group" aria-label="نوع سود">
         <button type="button" id="pm-mk" aria-pressed="false">مارک‌آپ</button>
         <button type="button" id="pm-mg" aria-pressed="false">مارجین</button>
       </div>
@@ -260,7 +266,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       <input id="disc" type="text" inputmode="decimal" autocomplete="off" placeholder="۰٪">
     </div>
   </div>
-  <div class="err" id="err"></div>
+  <div class="err" id="err" role="alert"></div>
 
   <!-- حالت اول: از درصد سود، قیمت فروش -->
   <div class="card pad" id="out-price" hidden>
@@ -333,6 +339,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       برای همین با یک درصد یکسان، قیمت فروش مارجین همیشه بیشتر از مارک‌آپ است.
     </div>
   </details>
+  <footer class="foot">طراحی و توسعه با ❤️ توسط <b>آرمین کریم زاده</b></footer>
 </div>
 
 <script>
@@ -384,6 +391,24 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   const saleEl = document.getElementById('sale');
   const discEl = document.getElementById('disc');
   const errEl = document.getElementById('err');
+  const pmSeg = document.getElementById('pm-seg'), discSeg = document.getElementById('disc-seg');
+  const errHome = errEl.parentNode, errNext = errEl.nextSibling;
+  let errTarget = null;
+  // پاک کردن خطا و برداشتن کادر قرمز
+  function clearErr() {
+    errEl.textContent = '';
+    if (errTarget) { errTarget.classList.remove('invalid'); errTarget.removeAttribute('aria-invalid'); errTarget = null; }
+    errHome.insertBefore(errEl, errNext);
+  }
+  // نمایش خطا: کادر قرمز دور المان مشکل‌دار و پیام درست زیر آن
+  function showErr(msg, target) {
+    clearErr();
+    errEl.textContent = msg;
+    errTarget = target;
+    target.classList.add('invalid');
+    target.setAttribute('aria-invalid', 'true');
+    target.insertAdjacentElement('afterend', errEl);
+  }
   const outPrice = document.getElementById('out-price');
   const outProfit = document.getElementById('out-profit');
 
@@ -408,16 +433,16 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
 
   function readField(el, name) {
     const v = parseNum(el.value);
-    if (isNaN(v)) { errEl.textContent = 'لطفاً فقط عدد وارد کنید.'; return null; }
-    if (name && v < 0) { errEl.textContent = name + ' نمی‌تواند منفی باشد.'; return null; }
+    if (isNaN(v)) { showErr('لطفاً فقط عدد وارد کنید.', el); return null; }
+    if (name && v < 0) { showErr(name + ' نمی‌تواند منفی باشد.', el); return null; }
     return v;
   }
 
   function readDisc() {
     if (discEl.value.trim() === '') return 0;
     const v = parseNum(discEl.value);
-    if (isNaN(v)) { errEl.textContent = 'لطفاً فقط عدد وارد کنید.'; return null; }
-    if (v < 0 || v > 100) { errEl.textContent = 'تخفیف (درصد) باید بین ۰ تا ۱۰۰ باشد.'; return null; }
+    if (isNaN(v)) { showErr('لطفاً فقط عدد وارد کنید.', discEl); return null; }
+    if (v < 0 || v > 100) { showErr('تخفیف (درصد) باید بین ۰ تا ۱۰۰ باشد.', discEl); return null; }
     return v;
   }
   function showDisc(id, base, cost, d) {
@@ -461,7 +486,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       setText('mg-profit', '—');
       setText('mg-real', '—');
       document.getElementById('mg-disc').hidden = true;
-      if (useMg) errEl.textContent = 'مارجین باید کمتر از ۱۰۰٪ باشد.';
+      if (useMg) showErr('مارجین باید کمتر از ۱۰۰٪ باشد.', pctEl);
     } else {
       const mgPrice = cost / (1 - p);
       const mgProfit = mgPrice - cost;
@@ -492,7 +517,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     if (p >= 1) {
       setText('cg-cost', '—');
       setText('cg-profit', '—');
-      if (useMg) errEl.textContent = 'مارجین باید کمتر از ۱۰۰٪ باشد.';
+      if (useMg) showErr('مارجین باید کمتر از ۱۰۰٪ باشد.', pctEl);
     } else {
       const c = sale * (1 - p);
       setMoney('cg-cost', c);
@@ -504,7 +529,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   }
 
   function calcCore() {
-    errEl.textContent = '';
+    clearErr();
     outPrice.hidden = true;
     outProfit.hidden = true;
     outCost.hidden = true;
@@ -517,14 +542,14 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
 
     if ((tab === 'sell' || tab === 'buy') && hasPct) {
       const pv = parseNum(pctEl.value);
-      if (isNaN(pv)) { errEl.textContent = 'لطفاً فقط عدد وارد کنید.'; return; }
-      if (pv < 0 || pv > 100) { errEl.textContent = 'سود (درصد) باید بین ۰ تا ۱۰۰ باشد.'; return; }
+      if (isNaN(pv)) { showErr('لطفاً فقط عدد وارد کنید.', pctEl); return; }
+      if (pv < 0 || pv > 100) { showErr('سود (درصد) باید بین ۰ تا ۱۰۰ باشد.', pctEl); return; }
     }
     const d = readDisc(); if (d === null) return;
 
     if (tab === 'sell') {
       if (!(hasCost && hasPct)) return;
-      if (!useMk && !useMg) { errEl.textContent = 'یکی از دکمه‌های مارک‌آپ یا مارجین (یا هر دو) را انتخاب کنید.'; return; }
+      if (!useMk && !useMg) { showErr('لطفاً یکی از گزینه‌ها یا هر دو را انتخاب کنید.', pmSeg); return; }
       const cost = readField(costEl, 'قیمت خرید'); if (cost === null) return;
       const pct = readField(pctEl, null); if (pct === null) return;
       showPrice(cost, pct, d);
@@ -535,14 +560,14 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       showProfit(cost, sale, d);
     } else if (tab === 'buy') {
       if (!(hasSale && hasPct)) return;
-      if (!useMk && !useMg) { errEl.textContent = 'یکی از دکمه‌های مارک‌آپ یا مارجین (یا هر دو) را انتخاب کنید.'; return; }
+      if (!useMk && !useMg) { showErr('لطفاً یکی از گزینه‌ها یا هر دو را انتخاب کنید.', pmSeg); return; }
       const sale = readField(saleEl, 'قیمت فروش'); if (sale === null) return;
       const pct = readField(pctEl, null); if (pct === null) return;
       showCost(sale, pct, d);
     } else {
       if (!(hasSale && hasDisc)) return;
       const sale = readField(saleEl, 'قیمت فروش'); if (sale === null) return;
-      if (!discMode) { errEl.textContent = 'یکی از دکمه‌های «قیمت نهایی؟» یا «قیمت اصلی؟» را انتخاب کنید.'; return; }
+      if (!discMode) { showErr('یکی از دکمه‌های «قیمت نهایی؟» یا «قیمت اصلی؟» را انتخاب کنید.', discSeg); return; }
       if (discMode === 'after') {
         const fin = sale * (1 - d / 100);
         setText('dc-title', 'قیمت نهایی (پس از تخفیف)');
@@ -551,7 +576,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
         setMoney('dc-amount', sale - fin);
         setMoney('dc-sale', sale);
       } else {
-        if (d >= 100) { errEl.textContent = 'برای این محاسبه، تخفیف باید کمتر از ۱۰۰٪ باشد.'; return; }
+        if (d >= 100) { showErr('برای این محاسبه، تخفیف باید کمتر از ۱۰۰٪ باشد.', discEl); return; }
         const orig = sale / (1 - d / 100);
         setText('dc-title', 'قیمت اصلی (بدون تخفیف)');
         setText('dc-l2', 'قیمت نهایی');
