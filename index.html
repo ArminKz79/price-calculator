@@ -13,6 +13,7 @@
 <style>
   :root {
     --bg: #f5f6f8;
+    --glow: rgba(31,111,235,.10);
     --card: #ffffff;
     --text: #1d2330;
     --muted: #667085;
@@ -20,8 +21,15 @@
     --accent: #1f6feb;
     --accent-soft: #e8f0fe;
     --st: #eaeef6;
+    --pill: #1f6feb;
+    --on-pill: #ffffff;
     --good: #12805c;
     --bad: #d92d20;
+    --res-bg: #e8f0fe;
+    --res-title: #1f6feb;
+    --res-price: #1d2330;
+    --res-muted: #667085;
+    --res-good: #12805c;
     color-scheme: light;
     box-sizing: border-box;
     padding-top: env(safe-area-inset-top, 0px);
@@ -30,137 +38,175 @@
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #12151c;
+      --glow: rgba(91,155,255,.10);
       --card: #1b2029;
       --text: #e8ebf2;
       --muted: #9aa4b5;
       --border: #2d3442;
       --accent: #5b9bff;
       --accent-soft: #1d2a44;
-      --st: #1b2540;
+      --st: #161b26;
+      --pill: #5b9bff;
+      --on-pill: #08162e;
       --good: #4cc9a0;
       --bad: #ff7b72;
+      --res-bg: #1d2a44;
+      --res-title: #5b9bff;
+      --res-price: #e8ebf2;
+      --res-muted: #9aa4b5;
+      --res-good: #4cc9a0;
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
     --bg: #12151c;
+    --glow: rgba(91,155,255,.10);
     --card: #1b2029;
     --text: #e8ebf2;
     --muted: #9aa4b5;
     --border: #2d3442;
     --accent: #5b9bff;
     --accent-soft: #1d2a44;
-    --st: #1b2540;
+    --st: #161b26;
+    --pill: #5b9bff;
+    --on-pill: #08162e;
     --good: #4cc9a0;
     --bad: #ff7b72;
+    --res-bg: #1d2a44;
+    --res-title: #5b9bff;
+    --res-price: #e8ebf2;
+    --res-muted: #9aa4b5;
+    --res-good: #4cc9a0;
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
+  html { background: var(--bg); }
   html, body { margin: 0; }
   body {
-    background: var(--bg);
+    min-height: 100vh;
+    background: radial-gradient(120% 55% at 50% 0%, var(--glow), transparent 70%), var(--bg);
     color: var(--text);
     font-family: "Vazirmatn", Tahoma, "Segoe UI", system-ui, sans-serif;
     line-height: 1.7;
-    padding: 16px;
+    padding: 20px 16px 32px;
   }
   .wrap { max-width: 480px; margin: 0 auto; }
-  .topbar { position: relative; display: flow-root; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 22px; }
+  h1 { font-size: 30px; font-weight: 700; margin: 0; line-height: 1.3; }
+  .sub { font-size: 14px; color: var(--muted); margin: 2px 0 0; }
   .theme-btn {
-    position: absolute; top: 8px; left: 0;
-    width: 36px; height: 36px; padding: 0;
-    display: flex; align-items: center; justify-content: center; flex: none;
+    width: 44px; height: 44px; padding: 0; flex: none;
+    display: flex; align-items: center; justify-content: center;
     border: 1px solid var(--border); border-radius: 50%;
     background: var(--st); color: var(--text);
     cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
   .theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .theme-btn svg { width: 20px; height: 20px; }
-  h1 {
-    font-size: 22px;
-    font-weight: bold;
-    text-align: center;
-    margin: 8px 0 18px;
-  }
+  .theme-btn svg { width: 22px; height: 22px; }
   .card {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 16px;
+    border-radius: 26px;
+    padding: 6px 20px;
     margin-bottom: 14px;
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   }
-  label { display: block; font-size: 17px; font-weight: bold; color: var(--text); margin-bottom: 8px; }
+  .card.pad { padding: 16px 20px; }
+  .field { padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .field.last { border-bottom: 0; }
+  .field[hidden] { display: none; }
+  .tabs { margin-bottom: 14px; }
+  #disc-seg { margin-bottom: 14px; }
+  .tabs button { padding: 11px 4px; font-size: 15px; }
+  .tabs button { gap: 6px; }
+  .seg[hidden] { display: none; }
+  label { display: block; font-size: 14px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+  .field:focus-within > label { color: var(--accent); }
   input {
-    width: 100%;
-    font: inherit;
-    font-size: 15px;
-    padding: 12px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--bg);
-    color: var(--text);
-    direction: ltr;
-    text-align: right;
+    width: 100%; font: inherit; font-size: 24px; font-weight: 700;
+    padding: 4px 0; border: 0; border-radius: 0; background: transparent; color: var(--text);
+    direction: ltr; text-align: right; outline: none;
   }
-  input:focus { outline: 2px solid var(--accent); border-color: transparent; }
-  .field { margin-bottom: 14px; }
-  .field:last-of-type { margin-bottom: 0; }
-  .seg { display: flex; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg); }
+  input::placeholder { color: var(--muted); opacity: .6; }
+  .seg {
+    display: flex; gap: 4px; padding: 4px; margin-bottom: 8px;
+    border: 1px solid var(--border); border-radius: 999px; background: var(--st);
+  }
   .seg button {
-    flex: 1; padding: 10px 6px; border: 0; background: transparent; color: var(--text);
-    font: inherit; font-size: 14px; font-weight: bold; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    flex: 1; padding: 9px 6px; border: 0; border-radius: 999px; background: transparent; color: var(--muted);
+    font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: background .15s, color .15s;
   }
-  .seg button + button { border-right: 1px solid var(--border); }
-  .seg button.on { background: var(--accent-soft); color: var(--accent); font-weight: bold; }
+  .seg button.on { background: var(--res-bg); color: var(--res-title); font-weight: 700; box-shadow: 0 0 0 1px rgba(91,155,255,.35) inset; }
+  .seg button { display: flex; align-items: center; justify-content: center; gap: 7px; line-height: 1.4; }
+  .seg button svg { width: 18px; height: 18px; flex: none; margin: 0; transform: translateY(var(--icon-nudge, -.12em)); }
   .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .round-btn, .clear-btn {
+    display: block; flex: 1; margin: 0; padding: 8px 10px;
+    font: inherit; font-size: 13px; font-weight: 700; line-height: 1.4;
+    border-radius: 999px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    border: 1px solid rgba(255,255,255,.35);
+    transition: transform .1s, box-shadow .15s;
+  }
+  .actions { display: flex; gap: 10px; margin-bottom: 14px; }
+  .actions[hidden], .clear-btn[hidden] { display: none; }
+  .round-btn:active, .clear-btn:active { transform: scale(.985); }
   .round-btn {
-    display: block; width: 100%; margin-bottom: 14px; padding: 12px;
-    font: inherit; font-size: 15px; font-weight: bold; color: var(--accent);
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    color: #08162e;
+    background: linear-gradient(180deg, #4a82e0 0%, #5b9bff 45%, #6aa7ff 100%);
+    box-shadow: 0 3px 12px rgba(91,155,255,.28), inset 0 1px 0 rgba(255,255,255,.35);
   }
   .round-btn[hidden] { display: none; }
-  .round-btn.on { background: var(--accent-soft); border-color: var(--accent); }
-  .round-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .round-btn.on { box-shadow: 0 3px 12px rgba(91,155,255,.28), inset 0 0 0 2px rgba(8,22,46,.45); }
+  .round-btn.on::before { content: "✓ "; }
   .clear-btn {
-    display: block; width: 100%; margin-bottom: 14px; padding: 12px;
-    font: inherit; font-size: 15px; font-weight: bold; color: var(--bad);
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    color: #2b0705;
+    background: linear-gradient(180deg, #d9453d 0%, #fb5a52 45%, #ff6b61 100%);
+    box-shadow: 0 3px 12px rgba(255,90,82,.26), inset 0 1px 0 rgba(255,255,255,.35);
   }
-  .clear-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .hint { font-size: 12px; color: var(--muted); margin-top: 24px; }
-  .result {
-    border-radius: 12px;
-    background: var(--accent-soft);
-    padding: 14px;
-  }
+  .round-btn:focus-visible, .clear-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+  .result { border-radius: 20px; background: var(--res-bg); padding: 14px 16px; }
   .result:not([hidden]) ~ .result:not([hidden]) { margin-top: 12px; }
-  .result h2 { font-size: 15px; margin: 0 0 4px; color: var(--accent); }
-  .price { font-size: 24px; font-weight: bold; direction: ltr; text-align: right; }
-  .detail { font-size: 13px; color: var(--muted); margin-top: 4px; }
-  .detail b { color: var(--good); direction: ltr; unicode-bidi: embed; }
+  .result h2 { font-size: 14px; font-weight: 500; margin: 0 0 2px; color: var(--res-title); font-weight: 700; }
+  .price { font-size: 28px; font-weight: 700; color: var(--res-price); direction: ltr; text-align: right; }
+  .detail { font-size: 14px; color: var(--res-muted); margin-top: 4px; }
+  .detail b { color: var(--res-good); direction: ltr; unicode-bidi: embed; }
   .loss b, .loss .price { color: var(--bad); }
-  .card-title { font-size: 16px; margin: 0 0 10px; }
-  .formula { font-size: 14px; padding: 8px 10px; border-radius: 8px; background: var(--accent-soft); margin-bottom: 8px; }
-  .formula span { color: var(--accent); font-weight: bold; }
-  .explain { font-size: 13px; color: var(--muted); margin-top: 12px; line-height: 1.9; }
+  .err { color: var(--bad); font-size: 14px; min-height: 22px; padding-bottom: 8px; }
+  details { margin-bottom: 14px; padding: 0 4px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 14px; padding: 8px 0; }
+  .hint, .explain { font-size: 13px; color: var(--muted); line-height: 1.9; }
+  .formula { font-size: 14px; padding: 8px 12px; border-radius: 14px; background: var(--accent-soft); margin: 8px 0; }
+  .formula span { color: var(--accent); font-weight: 700; }
   .explain b { color: var(--text); }
-  .err { color: var(--bad); font-size: 14px; min-height: 20px; margin-top: 8px; }
-  .note { font-size: 12px; color: var(--muted); margin-top: 12px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="topbar">
-    <h1>ماشین‌حساب سود</h1>
+    <div>
+      <h1>ماشین‌حساب سود</h1>
+      <p class="sub">سود، قیمت و تخفیف، ساده و سریع</p>
+    </div>
     <button id="theme-btn" class="theme-btn" type="button" aria-label="تغییر تم"></button>
+  </div>
+
+  <div class="seg tabs" role="tablist" aria-label="نوع محاسبه">
+    <button type="button" role="tab" id="tb-sell" data-tab="sell" aria-pressed="true" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>فروش</button>
+    <button type="button" role="tab" id="tb-profit" data-tab="profit" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>سود</button>
+    <button type="button" role="tab" id="tb-buy" data-tab="buy" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>خرید</button>
+    <button type="button" role="tab" id="tb-disc" data-tab="disc" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>تخفیف</button>
+  </div>
+
+  <div class="seg" id="disc-seg" role="group" aria-label="نوع قیمت واردشده">
+    <button type="button" id="dm-after" class="on" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>قیمت نهایی؟</button>
+    <button type="button" id="dm-before" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>قیمت اصلی؟</button>
   </div>
 
   <div class="card">
     <div class="field">
       <label for="cost">قیمت خرید (تومان)</label>
-      <input id="cost" type="text" inputmode="decimal" autocomplete="off">
+      <input id="cost" type="text" inputmode="decimal" autocomplete="off" placeholder="۰">
     </div>
     <div class="field">
       <label for="pct">سود (درصد)</label>
@@ -168,26 +214,21 @@
         <button type="button" id="pm-mk" aria-pressed="false">مارک‌آپ</button>
         <button type="button" id="pm-mg" aria-pressed="false">مارجین</button>
       </div>
-      <input id="pct" type="text" inputmode="decimal" autocomplete="off">
+      <input id="pct" type="text" inputmode="decimal" autocomplete="off" placeholder="۰٪">
     </div>
     <div class="field">
       <label for="sale">قیمت فروش (تومان)</label>
-      <input id="sale" type="text" inputmode="decimal" autocomplete="off">
+      <input id="sale" type="text" inputmode="decimal" autocomplete="off" placeholder="۰">
     </div>
     <div class="field">
       <label for="disc">تخفیف (درصد)</label>
-      <div class="seg" role="group" aria-label="نوع قیمت واردشده">
-        <button type="button" id="dm-before" aria-pressed="false">قیمت قبل از تخفیف</button>
-        <button type="button" id="dm-after" aria-pressed="false">قیمت بعد از تخفیف</button>
-      </div>
-      <input id="disc" type="text" inputmode="decimal" autocomplete="off">
+      <input id="disc" type="text" inputmode="decimal" autocomplete="off" placeholder="۰٪">
     </div>
-    <div class="hint">قیمت خرید + درصد سود ← محاسبه قیمت فروش<br>قیمت خرید + قیمت فروش ← محاسبه سود<br>قیمت فروش + درصد سود ← محاسبه قیمت خرید<br>قیمت فروش + تخفیف + «قیمت قبل از تخفیف» ← محاسبه قیمت خرید بدون تخفیف<br>قیمت فروش + تخفیف + «قیمت بعد از تخفیف» ← محاسبه مبلغ تخفیف و قیمت نهایی<br>(با دکمه‌های بالای کادر تخفیف، یکی از این دو حالت را انتخاب کنید)<br>برای محاسبه با سود (درصد)، مارک‌آپ یا مارجین (یا هر دو) را با دکمه‌های زیر عنوان آن انتخاب کنید.<br>در حالت‌های دیگر، تخفیف (اختیاری) از قیمت فروش کم می‌شود.</div>
-    <div class="err" id="err"></div>
   </div>
+  <div class="err" id="err"></div>
 
   <!-- حالت اول: از درصد سود، قیمت فروش -->
-  <div class="card" id="out-price" hidden>
+  <div class="card pad" id="out-price" hidden>
     <div class="result" id="res-mk">
       <h2>مارک‌آپ (سود روی قیمت خرید)</h2>
       <div class="price" id="mk-price"></div>
@@ -211,7 +252,7 @@
   </div>
 
   <!-- حالت دوم: از قیمت فروش، سود -->
-  <div class="card" id="out-profit" hidden>
+  <div class="card pad" id="out-profit" hidden>
     <div class="result" id="pf-box">
       <h2 id="pf-title">مبلغ سود</h2>
       <div class="price" id="pf-amount"></div>
@@ -221,7 +262,7 @@
     </div>
   </div>
   <!-- حالت سوم: از قیمت فروش و درصد سود، قیمت خرید -->
-  <div class="card" id="out-cost" hidden>
+  <div class="card pad" id="out-cost" hidden>
     <div class="detail" id="ck-after" hidden style="margin:0 0 12px">قیمت فروش پس از تخفیف: <b id="ck-after-val"></b></div>
     <div class="result" id="rc-mk">
       <h2>قیمت خرید با مارک‌آپ</h2>
@@ -235,7 +276,7 @@
     </div>
   </div>
   <!-- حالت چهارم: از قیمت فروش و تخفیف، قیمت خرید -->
-  <div class="card" id="out-disc" hidden>
+  <div class="card pad" id="out-disc" hidden>
     <div class="result">
       <h2 id="dc-title">قیمت نهایی</h2>
       <div class="price" id="dc-cost"></div>
@@ -243,10 +284,12 @@
       <div class="detail"><span id="dc-l2"></span>: <b id="dc-sale"></b></div>
     </div>
   </div>
-  <button type="button" id="round-btn" class="round-btn" aria-pressed="false" hidden>رند کردن</button>
-  <button type="button" id="clear-btn" class="clear-btn">پاک کردن محاسبات</button>
-  <div class="card">
-    <h2 class="card-title">فرمول‌ها</h2>
+  <div class="actions" id="actions" hidden>
+    <button type="button" id="round-btn" class="round-btn" aria-pressed="false" hidden>رند کردن</button>
+    <button type="button" id="clear-btn" class="clear-btn" hidden>پاک کردن محاسبات</button>
+  </div>
+  <details>
+    <summary>فرمول‌ها</summary>
     <div class="formula"><span>مارک‌آپ:</span> قیمت فروش = قیمت خرید × (درصد/۱۰۰ + ۱)</div>
     <div class="formula"><span>مارجین:</span> قیمت فروش = قیمت خرید ÷ (درصد/۱۰۰ − ۱)</div>
     <div class="explain">
@@ -254,7 +297,7 @@
       مارک‌آپ درصد سود را نسبت به <b>قیمت خرید</b> حساب می‌کند، ولی مارجین نسبت به <b>قیمت فروش</b>.
       برای همین با یک درصد یکسان، قیمت فروش مارجین همیشه بیشتر از مارک‌آپ است.
     </div>
-  </div>
+  </details>
 </div>
 
 <script>
@@ -311,8 +354,10 @@
 
   // آخرین فیلدی که کاربر تایپ کرده: 'pct' یا 'sale'
   let mode = 'pct';
+  // تب فعال: sell (فروش) | profit (سود) | buy (خرید) | disc (تخفیف)
+  let tab = 'sell';
   // حالت «قیمت فروش + تخفیف»: before = محاسبه قیمت قبل از تخفیف، after = محاسبه قیمت بعد از تخفیف، null = انتخاب نشده
-  let discMode = null;
+  let discMode = 'after';
   // انتخاب‌های مارک‌آپ و مارجین (هر دو می‌توانند هم‌زمان فعال باشند)
   let useMk = false, useMg = false;
   // رند کردن مبالغ (تومان)
@@ -435,57 +480,51 @@
     const hasSale = saleEl.value.trim() !== '';
     const hasDisc = discEl.value.trim() !== '';
 
-    if (hasPct) {
+    if ((tab === 'sell' || tab === 'buy') && hasPct) {
       const pv = parseNum(pctEl.value);
       if (isNaN(pv)) { errEl.textContent = 'لطفاً فقط عدد وارد کنید.'; return; }
       if (pv < 0 || pv > 100) { errEl.textContent = 'سود (درصد) باید بین ۰ تا ۱۰۰ باشد.'; return; }
     }
     const d = readDisc(); if (d === null) return;
 
-    let action = null;
-    if (hasCost && hasPct && hasSale) action = mode === 'sale' ? 'profit' : 'price';
-    else if (hasCost && hasSale) action = 'profit';
-    else if (hasCost && hasPct) action = 'price';
-    else if (hasSale && hasPct) action = 'cost';
-    else if (hasSale && hasDisc) action = 'disccost';
-    if (!action) return;
-    if ((action === 'price' || action === 'cost') && !useMk && !useMg) {
-      errEl.textContent = 'یکی از دکمه‌های مارک‌آپ یا مارجین (یا هر دو) را انتخاب کنید.';
-      return;
-    }
-
-    if (action === 'profit') {
-      const cost = readField(costEl, 'قیمت خرید'); if (cost === null) return;
-      const sale = readField(saleEl, 'قیمت فروش'); if (sale === null) return;
-      showProfit(cost, sale, d);
-    } else if (action === 'price') {
+    if (tab === 'sell') {
+      if (!(hasCost && hasPct)) return;
+      if (!useMk && !useMg) { errEl.textContent = 'یکی از دکمه‌های مارک‌آپ یا مارجین (یا هر دو) را انتخاب کنید.'; return; }
       const cost = readField(costEl, 'قیمت خرید'); if (cost === null) return;
       const pct = readField(pctEl, null); if (pct === null) return;
       showPrice(cost, pct, d);
-    } else if (action === 'disccost') {
+    } else if (tab === 'profit') {
+      if (!(hasCost && hasSale)) return;
+      const cost = readField(costEl, 'قیمت خرید'); if (cost === null) return;
       const sale = readField(saleEl, 'قیمت فروش'); if (sale === null) return;
-      if (!discMode) { errEl.textContent = 'یکی از دکمه‌های «قیمت قبل از تخفیف» یا «قیمت بعد از تخفیف» را انتخاب کنید.'; return; }
+      showProfit(cost, sale, d);
+    } else if (tab === 'buy') {
+      if (!(hasSale && hasPct)) return;
+      if (!useMk && !useMg) { errEl.textContent = 'یکی از دکمه‌های مارک‌آپ یا مارجین (یا هر دو) را انتخاب کنید.'; return; }
+      const sale = readField(saleEl, 'قیمت فروش'); if (sale === null) return;
+      const pct = readField(pctEl, null); if (pct === null) return;
+      showCost(sale, pct, d);
+    } else {
+      if (!(hasSale && hasDisc)) return;
+      const sale = readField(saleEl, 'قیمت فروش'); if (sale === null) return;
+      if (!discMode) { errEl.textContent = 'یکی از دکمه‌های «قیمت نهایی؟» یا «قیمت اصلی؟» را انتخاب کنید.'; return; }
       if (discMode === 'after') {
         const fin = sale * (1 - d / 100);
         setText('dc-title', 'قیمت نهایی (پس از تخفیف)');
-        setText('dc-l2', 'قیمت قبل از تخفیف');
+        setText('dc-l2', 'قیمت اصلی');
         setMoney('dc-cost', fin);
         setMoney('dc-amount', sale - fin);
         setMoney('dc-sale', sale);
       } else {
         if (d >= 100) { errEl.textContent = 'برای این محاسبه، تخفیف باید کمتر از ۱۰۰٪ باشد.'; return; }
         const orig = sale / (1 - d / 100);
-        setText('dc-title', 'قیمت خرید (بدون تخفیف)');
-        setText('dc-l2', 'قیمت پس از تخفیف');
+        setText('dc-title', 'قیمت اصلی (بدون تخفیف)');
+        setText('dc-l2', 'قیمت نهایی');
         setMoney('dc-cost', orig);
         setMoney('dc-amount', orig - sale);
         setMoney('dc-sale', sale);
       }
       outDisc.hidden = false;
-    } else {
-      const sale = readField(saleEl, 'قیمت فروش'); if (sale === null) return;
-      const pct = readField(pctEl, null); if (pct === null) return;
-      showCost(sale, pct, d);
     }
   }
 
@@ -500,6 +539,10 @@
     calcCore();
     // دکمه رند کردن فقط وقتی نتیجه‌ای نمایش داده شده باشد دیده می‌شود
     roundBtn.hidden = outPrice.hidden && outProfit.hidden && outCost.hidden && outDisc.hidden;
+    // دکمه پاک کردن فقط وقتی دست‌کم یک عدد وارد شده دیده می‌شود
+    const clearBtn = document.getElementById('clear-btn');
+    clearBtn.hidden = [costEl, pctEl, saleEl, discEl].every(el => el.value.trim() === '');
+    document.getElementById('actions').hidden = roundBtn.hidden && clearBtn.hidden;
   }
   roundBtn.addEventListener('click', () => {
     roundOn = !roundOn;
@@ -525,7 +568,7 @@
   document.getElementById('clear-btn').addEventListener('click', () => {
     costEl.value = pctEl.value = saleEl.value = discEl.value = '';
     mode = 'pct';
-    discMode = null;
+    discMode = 'after';
     useMk = useMg = false;
     roundOn = false;
     roundBtn.classList.remove('on');
@@ -535,17 +578,57 @@
       b.classList.remove('on');
       b.setAttribute('aria-pressed', 'false');
     });
+    const da = document.getElementById('dm-after');
+    da.classList.add('on'); da.setAttribute('aria-pressed', 'true');
+    updateLabels();
     calc();
   });
   function setDiscMode(m) {
-    discMode = discMode === m ? null : m;  // کلیک دوباره روی گزینه انتخاب‌شده، آن را برمی‌دارد
+    discMode = m;
     const b = document.getElementById('dm-before'), a = document.getElementById('dm-after');
     b.classList.toggle('on', discMode === 'before'); b.setAttribute('aria-pressed', discMode === 'before');
     a.classList.toggle('on', discMode === 'after'); a.setAttribute('aria-pressed', discMode === 'after');
+    updateLabels();
     calc();
   }
   document.getElementById('dm-before').addEventListener('click', () => setDiscMode('before'));
   document.getElementById('dm-after').addEventListener('click', () => setDiscMode('after'));
+
+  // تب‌های بالای صفحه: هر تب فقط فیلدهای لازم خودش را نشان می‌دهد
+  const TAB_FIELDS = {
+    sell:   ['cost', 'pct', 'disc'],
+    profit: ['cost', 'sale', 'disc'],
+    buy:    ['sale', 'pct', 'disc'],
+    disc:   ['sale', 'disc']
+  };
+  function updateLabels() {
+    document.querySelector('label[for="disc"]').textContent = tab === 'disc' ? 'تخفیف (درصد)' : 'تخفیف (درصد، اختیاری)';
+    document.querySelector('label[for="sale"]').textContent =
+      tab === 'disc' ? (discMode === 'after' ? 'قیمت اصلی (تومان)' : 'قیمت نهایی (تومان)') : 'قیمت فروش (تومان)';
+  }
+  const fieldOf = id => document.getElementById(id).closest('.field');
+  function applyTab(t) {
+    tab = t;
+    document.querySelectorAll('.tabs button').forEach(b => {
+      const on = b.dataset.tab === t;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+    });
+    const show = TAB_FIELDS[t];
+    let lastVisible = null;
+    ['cost', 'pct', 'sale', 'disc'].forEach(id => {
+      const f = fieldOf(id);
+      f.hidden = show.indexOf(id) === -1;
+      f.classList.remove('last');
+      if (!f.hidden) lastVisible = f;
+    });
+    if (lastVisible) lastVisible.classList.add('last');
+    document.getElementById('disc-seg').hidden = t !== 'disc';
+    updateLabels();
+    calc();
+  }
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => applyTab(b.dataset.tab)));
+  applyTab('sell');
 
   // دکمه تم روشن/دارک
   const root = document.documentElement;
