@@ -742,8 +742,32 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       tab === 'disc' ? (discMode === 'after' ? 'قیمت اصلی (تومان)' : 'قیمت نهایی (تومان)') : 'قیمت فروش (تومان)';
   }
   const fieldOf = id => document.getElementById(id).closest('.field');
+  // هر تب اطلاعات مستقل خودش را دارد (اعداد، مارک‌آپ/مارجین، رند کردن، نوع قیمت در تخفیف)
+  const newTabState = () => ({ cost: '', pct: '', sale: '', disc: '', useMk: false, useMg: false, round: false, discMode: 'after' });
+  const tabState = { sell: newTabState(), profit: newTabState(), buy: newTabState(), disc: newTabState() };
+  let tabInited = false;
+  function saveState() {
+    tabState[tab] = { cost: costEl.value, pct: pctEl.value, sale: saleEl.value, disc: discEl.value,
+      useMk, useMg, round: roundOn, discMode };
+  }
+  function setOn(id, on) {
+    const b = document.getElementById(id);
+    b.classList.toggle('on', !!on);
+    b.setAttribute('aria-pressed', !!on);
+  }
+  function loadState(t) {
+    const st = tabState[t];
+    costEl.value = st.cost; pctEl.value = st.pct; saleEl.value = st.sale; discEl.value = st.disc;
+    useMk = st.useMk; useMg = st.useMg; roundOn = st.round; discMode = st.discMode;
+    setOn('pm-mk', useMk); setOn('pm-mg', useMg);
+    setOn('round-btn', roundOn);
+    setOn('dm-after', discMode === 'after'); setOn('dm-before', discMode === 'before');
+  }
   function applyTab(t) {
+    if (tabInited) saveState();
+    tabInited = true;
     tab = t;
+    loadState(t);
     document.querySelectorAll('.tabs button').forEach(b => {
       const on = b.dataset.tab === t;
       b.classList.toggle('on', on);
