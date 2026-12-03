@@ -291,8 +291,8 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   </div>
 
   <div class="seg" id="disc-seg" role="group" aria-label="نوع قیمت واردشده">
-    <button type="button" id="dm-after" class="on" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>قیمت نهایی؟</button>
-    <button type="button" id="dm-before" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>قیمت اصلی؟</button>
+    <button type="button" id="dm-after" class="on" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>اعمال تخفیف</button>
+    <button type="button" id="dm-before" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>قیمت پایه</button>
   </div>
 
   <div class="card">
@@ -318,25 +318,21 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   <!-- حالت اول: از درصد سود، قیمت فروش -->
   <div class="card pad" id="out-price" hidden>
     <div class="result" id="res-mk">
-      <h2>مارک‌آپ (سود روی قیمت خرید)</h2>
+      <h2>مارک‌آپ (محاسبه سود روی قیمت خرید)</h2>
       <div class="price" id="mk-price"></div>
-      <div class="detail">مبلغ سود: <b id="mk-profit"></b></div>
-      <div class="detail">درصد سود واقعی: <b id="mk-real"></b></div>
+      <div class="detail">سود: <b id="mk-profit"></b></div>
       <div class="extra" id="mk-disc" hidden>
-        <div class="detail">قیمت پس از تخفیف: <b id="mk-after"></b></div>
-        <div class="detail">سود پس از تخفیف: <b id="mk-aprofit"></b></div>
-        <div class="detail">درصد سود نهایی: <b id="mk-afinal"></b></div>
+        <div class="detail">قیمت (با تخفیف): <b id="mk-after"></b></div>
+        <div class="detail">سود (با تخفیف): <b id="mk-aprofit"></b></div>
       </div>
     </div>
     <div class="result" id="res-mg">
-      <h2>مارجین (سود روی قیمت فروش)</h2>
+      <h2>مارجین (محاسبه سود روی قیمت فروش)</h2>
       <div class="price" id="mg-price"></div>
-      <div class="detail">مبلغ سود: <b id="mg-profit"></b></div>
-      <div class="detail">درصد سود واقعی: <b id="mg-real"></b></div>
+      <div class="detail">سود: <b id="mg-profit"></b></div>
       <div class="extra" id="mg-disc" hidden>
-        <div class="detail">قیمت پس از تخفیف: <b id="mg-after"></b></div>
-        <div class="detail">سود پس از تخفیف: <b id="mg-aprofit"></b></div>
-        <div class="detail">درصد سود نهایی: <b id="mg-afinal"></b></div>
+        <div class="detail">قیمت (با تخفیف): <b id="mg-after"></b></div>
+        <div class="detail">سود (با تخفیف): <b id="mg-aprofit"></b></div>
       </div>
     </div>
   </div>
@@ -378,7 +374,6 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       <h2 id="dc-title">قیمت نهایی</h2>
       <div class="price" id="dc-cost"></div>
       <div class="detail">مبلغ تخفیف: <b id="dc-amount"></b></div>
-      <div class="detail"><span><span id="dc-l2"></span>:</span> <b id="dc-sale"></b></div>
     </div>
   </div>
   <div class="actions" id="actions" hidden>
@@ -495,6 +490,12 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     document.getElementById(id).innerHTML = '<bdi>تومان</bdi> <bdi>' + fmt(roundOn ? roundNice(n) : n) + '</bdi>';
   }
 
+  // مبلغ + درصد داخل پرانتز، مثل «۸۰٬۰۰۰ تومان (سود حقیقی: ۱۶٫۶۷٪)»
+  function setProfitLine(id, n, pctStr, label) {
+    const m = '<bdi>تومان</bdi> <bdi>' + fmt(roundOn ? roundNice(n) : n) + '</bdi>';
+    document.getElementById(id).innerHTML = (pctStr ? '<bdi dir="rtl">(' + label + ': ' + pctStr + ')</bdi> ' : '') + m;
+  }
+
   function readField(el, name) {
     const v = parseNum(el.value);
     if (isNaN(v)) { showErr('لطفاً فقط عدد وارد کنید.', el); return null; }
@@ -506,7 +507,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     if (discEl.value.trim() === '') return 0;
     const v = parseNum(discEl.value);
     if (isNaN(v)) { showErr('لطفاً فقط عدد وارد کنید.', discEl); return null; }
-    if (v < 0 || v > 100) { showErr('تخفیف (درصد) باید بین ۰ تا ۱۰۰ باشد.', discEl); return null; }
+    if (v <= 0 || v > 100) { showErr('تخفیف (درصد) باید بیشتر از ۰ و حداکثر ۱۰۰ باشد.', discEl); return null; }
     return v;
   }
   function showDisc(id, base, cost, d) {
@@ -515,9 +516,8 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     if (d > 0) {
       const after = base * (1 - d / 100);
       setMoney(id + '-after', after);
-      setMoney(id + '-aprofit', after - cost);
       const fp = after - cost;
-      setText(id + '-afinal', after === 0 ? '—' : (fp < 0 ? '−' : '') + fmt(Math.abs(fp / after) * 100) + '٪');
+      setProfitLine(id + '-aprofit', fp, after === 0 ? '' : (fp < 0 ? '−' : '') + fmt(Math.abs(fp / after) * 100) + '٪', 'سود نهایی');
       box.classList.toggle('loss', after - cost < 0);
     }
   }
@@ -543,14 +543,12 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     const mkProfit = mkPrice - cost;
     const mkReal = mkPrice === 0 ? 0 : (mkProfit / mkPrice) * 100;
     setMoney('mk-price', mkPrice);
-    setMoney('mk-profit', mkProfit);
-    setText('mk-real', fmt(mkReal) + '٪');
+    setProfitLine('mk-profit', mkProfit, fmt(mkReal) + '٪', 'سود حقیقی');
     showDisc('mk', mkPrice, cost, d);
 
     if (p >= 1) {
       setText('mg-price', '—');
       setText('mg-profit', '—');
-      setText('mg-real', '—');
       document.getElementById('mg-disc').hidden = true;
       showErr('مارجین باید کمتر از ۱۰۰٪ باشد (مارک‌آپ محاسبه شد).', pctEl);
     } else {
@@ -558,8 +556,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       const mgProfit = mgPrice - cost;
       const mgReal = mgPrice === 0 ? 0 : (mgProfit / mgPrice) * 100;
       setMoney('mg-price', mgPrice);
-      setMoney('mg-profit', mgProfit);
-      setText('mg-real', fmt(mgReal) + '٪');
+      setProfitLine('mg-profit', mgProfit, fmt(mgReal) + '٪', 'سود حقیقی');
       showDisc('mg', mgPrice, cost, d);
     }
     outPrice.hidden = false;
@@ -607,7 +604,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     if ((tab === 'sell' || tab === 'buy') && hasPct) {
       const pv = parseNum(pctEl.value);
       if (isNaN(pv)) { showErr('لطفاً فقط عدد وارد کنید.', pctEl); return; }
-      if (pv < 0 || pv > 100) { showErr('سود (درصد) باید بین ۰ تا ۱۰۰ باشد.', pctEl); return; }
+      if (pv <= 0 || pv > 100) { showErr('سود (درصد) باید بیشتر از ۰ و حداکثر ۱۰۰ باشد.', pctEl); return; }
     }
     const d = readDisc(); if (d === null) return;
 
@@ -629,22 +626,18 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     } else {
       if (!(hasSale && hasDisc)) return;
       const sale = readField(saleEl, 'قیمت فروش'); if (sale === null) return;
-      if (!discMode) { showErr('یکی از دکمه‌های «قیمت نهایی؟» یا «قیمت اصلی؟» را انتخاب کنید.', discSeg); return; }
+      if (!discMode) { showErr('یکی از دکمه‌های «اعمال تخفیف» یا «قیمت پایه» را انتخاب کنید.', discSeg); return; }
       if (discMode === 'after') {
         const fin = sale * (1 - d / 100);
-        setText('dc-title', 'قیمت نهایی (پس از تخفیف)');
-        setText('dc-l2', 'قیمت اصلی');
+        setText('dc-title', 'قیمت نهایی (با تخفیف)');
         setMoney('dc-cost', fin);
         setMoney('dc-amount', sale - fin);
-        setMoney('dc-sale', sale);
       } else {
         if (d >= 100) { showErr('برای این محاسبه، تخفیف باید کمتر از ۱۰۰٪ باشد.', discEl); return; }
         const orig = sale / (1 - d / 100);
-        setText('dc-title', 'قیمت اصلی (بدون تخفیف)');
-        setText('dc-l2', 'قیمت نهایی');
+        setText('dc-title', 'قیمت اولیه (بدون تخفیف)');
         setMoney('dc-cost', orig);
         setMoney('dc-amount', orig - sale);
-        setMoney('dc-sale', sale);
       }
       outDisc.hidden = false;
     }
@@ -657,9 +650,10 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     return Math.sign(n) * Math.round(a / step) * step;
   }
   const roundBtn = document.getElementById('round-btn');
-  // در تب‌های فروش و خرید، تخفیف تا وارد شدن سود غیرفعال است
+  // تخفیف تا کامل شدن ورودی‌های اصلی غیرفعال است: در فروش و خرید تا وارد شدن سود، در سود تا وارد شدن قیمت خرید و فروش
   function updateDiscEnabled() {
-    const off = (tab === 'sell' || tab === 'buy') && pctEl.value.trim() === '';
+    const off = ((tab === 'sell' || tab === 'buy') && pctEl.value.trim() === '') ||
+                (tab === 'profit' && (costEl.value.trim() === '' || saleEl.value.trim() === ''));
     discEl.disabled = off;
     fieldOf('disc').classList.toggle('off', off);
   }
@@ -685,26 +679,15 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   discEl.addEventListener('input', () => { faInput(discEl); calc(); });
   document.getElementById('clear-btn').addEventListener('click', () => {
     costEl.value = pctEl.value = saleEl.value = discEl.value = '';
-    mode = 'pct';
-    discMode = 'after';
     roundOn = false;
     roundBtn.classList.remove('on');
     roundBtn.setAttribute('aria-pressed', 'false');
-    ['dm-before', 'dm-after'].forEach(id => {
-      const b = document.getElementById(id);
-      b.classList.remove('on');
-      b.setAttribute('aria-pressed', 'false');
-    });
-    const da = document.getElementById('dm-after');
-    da.classList.add('on'); da.setAttribute('aria-pressed', 'true');
-    updateLabels();
     calc();
   });
   function setDiscMode(m) {
-    discMode = m;
-    const b = document.getElementById('dm-before'), a = document.getElementById('dm-after');
-    b.classList.toggle('on', discMode === 'before'); b.setAttribute('aria-pressed', discMode === 'before');
-    a.classList.toggle('on', discMode === 'after'); a.setAttribute('aria-pressed', discMode === 'after');
+    saveState();
+    tabState.disc.discMode = m;
+    loadState('disc');
     updateLabels();
     calc();
   }
@@ -721,16 +704,20 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   function updateLabels() {
     document.querySelector('label[for="disc"]').textContent = tab === 'disc' ? 'تخفیف (درصد)' : 'تخفیف (درصد، اختیاری)';
     document.querySelector('label[for="sale"]').textContent =
-      tab === 'disc' ? (discMode === 'after' ? 'قیمت اصلی (تومان)' : 'قیمت نهایی (تومان)') : 'قیمت فروش (تومان)';
+      tab === 'disc' ? 'قیمت (تومان)' : 'قیمت فروش (تومان)';
   }
   const fieldOf = id => document.getElementById(id).closest('.field');
   // هر تب اطلاعات مستقل خودش را دارد (اعداد، مارک‌آپ/مارجین، رند کردن، نوع قیمت در تخفیف)
-  const newTabState = () => ({ cost: '', pct: '', sale: '', disc: '', round: false, discMode: 'after' });
+  const newTabState = () => ({ cost: '', pct: '', sale: '', disc: '', round: false, discMode: 'after',
+    modes: { after: { sale: '', disc: '' }, before: { sale: '', disc: '' } } });
   const tabState = { sell: newTabState(), profit: newTabState(), buy: newTabState(), disc: newTabState() };
   let tabInited = false;
   function saveState() {
-    tabState[tab] = { cost: costEl.value, pct: pctEl.value, sale: saleEl.value, disc: discEl.value,
-      round: roundOn, discMode };
+    const st = tabState[tab];
+    st.cost = costEl.value; st.pct = pctEl.value; st.round = roundOn; st.discMode = discMode;
+    // در تب تخفیف، «اعمال تخفیف» و «قیمت پایه» هر کدام اعداد جدای خودشان را دارند
+    if (tab === 'disc') st.modes[discMode] = { sale: saleEl.value, disc: discEl.value };
+    else { st.sale = saleEl.value; st.disc = discEl.value; }
   }
   function setOn(id, on) {
     const b = document.getElementById(id);
@@ -739,8 +726,10 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   }
   function loadState(t) {
     const st = tabState[t];
-    costEl.value = st.cost; pctEl.value = st.pct; saleEl.value = st.sale; discEl.value = st.disc;
+    costEl.value = st.cost; pctEl.value = st.pct;
     roundOn = st.round; discMode = st.discMode;
+    if (t === 'disc') { saleEl.value = st.modes[discMode].sale; discEl.value = st.modes[discMode].disc; }
+    else { saleEl.value = st.sale; discEl.value = st.disc; }
     setOn('round-btn', roundOn);
     setOn('dm-after', discMode === 'after'); setOn('dm-before', discMode === 'before');
   }
