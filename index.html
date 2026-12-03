@@ -76,13 +76,15 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   html, body { margin: 0; }
   body {
     min-height: 100vh;
+    min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    display: flex; flex-direction: column;
     background: radial-gradient(120% 55% at 50% 0%, var(--glow), transparent 70%), var(--bg);
     color: var(--text);
     font-family: "Vazirmatn", Tahoma, "Segoe UI", system-ui, sans-serif;
     line-height: 1.7;
     padding: 20px 16px 32px;
   }
-  .wrap { max-width: 480px; margin: 0 auto; }
+  .wrap { width: 100%; max-width: 480px; margin: 0 auto; flex: 1; display: flex; flex-direction: column; }
   .topbar { position: relative; display: flex; align-items: center; justify-content: space-between; margin: 4px 0 22px; }
   h1 { font-size: 30px; font-weight: 700; margin: 0; line-height: 1.3; }
   .sub { font-size: 14px; color: var(--muted); margin: 2px 0 0; }
@@ -217,8 +219,14 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
 .tmenu button.ac.on{border-color:var(--fg)}
 .tmenu button.ac:hover{background:var(--st)}
 .tdot{width:18px;height:18px;border-radius:50%;flex:none;border:1px solid color-mix(in srgb,#000 18%,transparent)}
-  .foot { width: 100%; margin: 24px auto 0; padding: 10px 16px; text-align: center; font-size: 14px; color: var(--muted); background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+  .foot { width: 100%; flex: none; margin: 0; padding: 10px 16px; text-align: center; font-size: 14px; color: var(--muted); background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
   .foot b { color: var(--text); }
+  .spacer { flex: 1; min-height: 24px; }
+
+  /* مارک‌آپ و مارجین: دو دکمه جدا با رنگ تأکید برنامه */
+  #pm-seg { background: none; border: 1px solid transparent; padding: 3px; gap: 10px; }
+  #pm-seg button { border: 1.5px solid var(--border); color: var(--muted); background: transparent; padding: 10px 6px; }
+  #pm-seg button.on { background: var(--res-bg); color: var(--res-title); border-color: color-mix(in srgb, var(--ac) 55%, transparent); box-shadow: none; }
 </style>
 </head>
 <body>
@@ -252,8 +260,8 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     <div class="field">
       <label for="pct">سود (درصد)</label>
       <div class="seg" id="pm-seg" role="group" aria-label="نوع سود">
-        <button type="button" id="pm-mk" aria-pressed="false">مارک‌آپ</button>
-        <button type="button" id="pm-mg" aria-pressed="false">مارجین</button>
+        <button type="button" id="pm-mk" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>مارک‌آپ</button>
+        <button type="button" id="pm-mg" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>مارجین</button>
       </div>
       <input id="pct" type="text" inputmode="decimal" autocomplete="off" placeholder="۰٪">
     </div>
@@ -332,15 +340,16 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     <button type="button" id="clear-btn" class="clear-btn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>پاک کردن محاسبات</button>
   </div>
   <details>
-    <summary>فرمول‌ها</summary>
+    <summary>فرمول‌ها و توضیحات</summary>
     <div class="formula"><span>مارک‌آپ:</span> قیمت فروش = قیمت خرید × (درصد/۱۰۰ + ۱)</div>
-    <div class="formula"><span>مارجین:</span> قیمت فروش = قیمت خرید ÷ (درصد/۱۰۰ − ۱)</div>
+    <div class="formula"><span>مارجین:</span> قیمت فروش = قیمت خرید ÷ (۱ − درصد/۱۰۰)</div>
     <div class="explain">
       <b>تفاوت مارک‌آپ و مارجین:</b>
       مارک‌آپ درصد سود را نسبت به <b>قیمت خرید</b> حساب می‌کند، ولی مارجین نسبت به <b>قیمت فروش</b>.
       برای همین با یک درصد یکسان، قیمت فروش مارجین همیشه بیشتر از مارک‌آپ است.
     </div>
   </details>
+  <div class="spacer"></div>
   <footer class="foot">طراحی و توسعه با ❤️ توسط <b>آرمین کریم زاده</b></footer>
 </div>
 
@@ -357,9 +366,18 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     s = toEnDigits(s).replace(/[,،٬\s]/g, '');
     return s === '' ? NaN : Number(s);
   }
+  function toFaDigits(s) { return String(s).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+  // ارقام فارسی + جداکننده هزارگان (٬) و اعشار (٫)
+  function toFaNum(s) { return toFaDigits(s).replace(/,/g, '٬').replace(/\./g, '٫'); }
   function fmt(n) {
     const rounded = Math.round(n * 100) / 100;
-    return rounded.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    return toFaNum(rounded.toLocaleString('en-US', { maximumFractionDigits: 2 }));
+  }
+  // فارسی‌سازی ارقامی که کاربر در فیلد درصد تایپ می‌کند (با حفظ مکان‌نما)
+  function faInput(el) {
+    const a = el.selectionStart, b = el.selectionEnd;
+    const v = toFaDigits(toEnDigits(el.value)).replace(/\./g, '٫');
+    if (v !== el.value) { el.value = v; try { el.setSelectionRange(a, b); } catch (e) {} }
   }
 
   // جداکننده سه‌رقمی هنگام تایپ، با حفظ جای مکان‌نما
@@ -378,7 +396,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     const out = decPart === null ? grouped : grouped + '.' + decPart;
 
-    el.value = out;
+    el.value = toFaNum(out);
 
     let pos = 0, seen = 0;
     while (pos < out.length && seen < sigBefore) {
@@ -616,8 +634,8 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   });
   costEl.addEventListener('input', () => { groupInput(costEl); calc(); });
   saleEl.addEventListener('input', () => { mode = 'sale'; groupInput(saleEl); calc(); });
-  pctEl.addEventListener('input', () => { mode = 'pct'; calc(); });
-  discEl.addEventListener('input', calc);
+  pctEl.addEventListener('input', () => { faInput(pctEl); mode = 'pct'; calc(); });
+  discEl.addEventListener('input', () => { faInput(discEl); calc(); });
   function bindToggle(id, getSet) {
     const el = document.getElementById(id);
     el.addEventListener('click', () => {
