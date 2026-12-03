@@ -234,23 +234,43 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   .field > input { flex: 1 1 0; min-width: 0; width: auto; text-align: left; }
   .field > .seg { order: -1; flex: 0 0 100%; margin: 0 0 4px; }
   .field > .err { flex: 0 0 100%; }
-  /* ===== نتایج مارک‌آپ/مارجین: عنوان و قیمت در یک ردیف، جزئیات خط‌به‌خط و هم‌تراز ===== */
-  #out-price.card.pad { padding: 10px 14px; }
-  #out-price .result { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 2px; padding: 10px 14px; }
-  #out-price .result[hidden] { display: none; }
-  #out-price .result:not([hidden]) ~ .result:not([hidden]) { margin-top: 8px; }
-  #out-price .result h2 { order: 1; flex: 1 1 auto; margin: 0; font-size: 13px; }
-  #out-price .result > .price { order: 2; flex: none; font-size: 24px; line-height: 1.3; text-align: left; }
-  #out-price .result::after { content: ""; order: 3; flex: 0 0 100%; height: 0; }
-  #out-price .result > .detail, #out-price .result > div[id$="-disc"] { order: 4; flex: 0 0 100%; }
-  #out-price .detail { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; font-size: 13px; line-height: 1.55; }
-  #out-price .detail b { text-align: left; }
-  #out-price .result > div[id$="-disc"]:not([hidden]) { margin-top: 4px; padding-top: 4px; border-top: 1px dashed color-mix(in srgb, var(--ac) 30%, transparent); }
+  /* ===== نتایج (همه‌ی تب‌ها): عنوان و قیمت در یک ردیف، جزئیات خط‌به‌خط و هم‌تراز ===== */
+  .card.pad { padding: 10px 14px; }
+  .card.pad .result { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 2px; padding: 10px 14px; }
+  .card.pad .result[hidden] { display: none; }
+  .card.pad .result:not([hidden]) ~ .result:not([hidden]) { margin-top: 8px; }
+  .card.pad .result h2 { order: 1; flex: 1 1 auto; margin: 0; font-size: 13px; }
+  .card.pad .result > .price { order: 2; flex: none; font-size: 24px; line-height: 1.3; text-align: left; }
+  .card.pad .result::after { content: ""; order: 3; flex: 0 0 100%; height: 0; }
+  .card.pad .result > .detail, .card.pad .result > .extra { order: 4; flex: 0 0 100%; }
+  .card.pad .detail { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; font-size: 13px; line-height: 1.55; }
+  .card.pad .detail b { text-align: left; }
+  .card.pad .result > .extra:not([hidden]) { margin-top: 4px; padding-top: 4px; border-top: 1px dashed color-mix(in srgb, var(--ac) 30%, transparent); }
+  .extra[hidden] { display: none; }
 
-  /* فقط گوشی (صفحه‌ی باریک و لمسی): قیمت زیر عنوان مارک‌آپ/مارجین سمت چپ بنشیند. ویندوز/دسکتاپ بدون تغییر */
+  /* فقط گوشی (صفحه‌ی باریک و لمسی): قیمت زیر عنوان سمت چپ بنشیند. ویندوز/دسکتاپ بدون تغییر */
   @media (max-width: 520px) and (pointer: coarse) {
-    #out-price .result > .price { margin-inline-start: auto; }
+    .card.pad .result > .price { margin-inline-start: auto; }
   }
+
+  /* ===== نوار تب‌ها: متمایز از پس‌زمینه + آیکون دقیقاً هم‌تراز با متن ===== */
+  .seg.tabs {
+    background: color-mix(in srgb, var(--text) 9%, var(--bg));
+    border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+    box-shadow: inset 0 1px 3px color-mix(in srgb, var(--text) 10%, transparent);
+  }
+  .tabs button { line-height: 1.4; }
+  .tabs button svg { transform: none; }
+  .tabs button.on {
+    background: var(--card); color: var(--res-title);
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ac) 55%, transparent) inset, 0 1px 4px color-mix(in srgb, var(--text) 16%, transparent);
+  }
+
+  /* ===== دکمه‌های مارک‌آپ/مارجین (و قیمت نهایی/اصلی): آیکون هم‌تراز + کادر پررنگ‌تر ===== */
+  #pm-seg button, #disc-seg button { line-height: 1.4; }
+  #pm-seg button svg, #disc-seg button svg { transform: none; }
+  #pm-seg button { border: 2px solid color-mix(in srgb, var(--text) 32%, transparent); color: var(--text); }
+  #pm-seg button.on { border-color: var(--ac); color: var(--res-title); }
 </style>
 </head>
 <body>
@@ -307,7 +327,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       <div class="price" id="mk-price"></div>
       <div class="detail">مبلغ سود: <b id="mk-profit"></b></div>
       <div class="detail">درصد سود واقعی: <b id="mk-real"></b></div>
-      <div id="mk-disc" hidden>
+      <div class="extra" id="mk-disc" hidden>
         <div class="detail">قیمت پس از تخفیف: <b id="mk-after"></b></div>
         <div class="detail">سود پس از تخفیف: <b id="mk-aprofit"></b></div>
         <div class="detail">درصد سود نهایی: <b id="mk-afinal"></b></div>
@@ -318,7 +338,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       <div class="price" id="mg-price"></div>
       <div class="detail">مبلغ سود: <b id="mg-profit"></b></div>
       <div class="detail">درصد سود واقعی: <b id="mg-real"></b></div>
-      <div id="mg-disc" hidden>
+      <div class="extra" id="mg-disc" hidden>
         <div class="detail">قیمت پس از تخفیف: <b id="mg-after"></b></div>
         <div class="detail">سود پس از تخفیف: <b id="mg-aprofit"></b></div>
         <div class="detail">درصد سود نهایی: <b id="mg-afinal"></b></div>
@@ -333,21 +353,28 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       <div class="price" id="pf-amount"></div>
       <div class="detail">درصد سود روی قیمت خرید (مارک‌آپ): <b id="pf-mk"></b></div>
       <div class="detail">درصد سود روی قیمت فروش (مارجین): <b id="pf-mg"></b></div>
-      <div class="detail" id="pf-after" hidden>قیمت فروش پس از تخفیف: <b id="pf-after-val"></b></div>
+      <div class="extra" id="pf-after" hidden>
+        <div class="detail">قیمت فروش پس از تخفیف: <b id="pf-after-val"></b></div>
+      </div>
     </div>
   </div>
   <!-- حالت سوم: از قیمت فروش و درصد سود، قیمت خرید -->
   <div class="card pad" id="out-cost" hidden>
-    <div class="detail" id="ck-after" hidden style="margin:0 0 12px">قیمت فروش پس از تخفیف: <b id="ck-after-val"></b></div>
     <div class="result" id="rc-mk">
       <h2>قیمت خرید با مارک‌آپ</h2>
       <div class="price" id="ck-cost"></div>
       <div class="detail">مبلغ سود: <b id="ck-profit"></b></div>
+      <div class="extra" id="ck-after-mk" hidden>
+        <div class="detail">قیمت فروش پس از تخفیف: <b id="ck-after-val-mk"></b></div>
+      </div>
     </div>
     <div class="result" id="rc-mg">
       <h2>قیمت خرید با مارجین</h2>
       <div class="price" id="cg-cost"></div>
       <div class="detail">مبلغ سود: <b id="cg-profit"></b></div>
+      <div class="extra" id="ck-after-mg" hidden>
+        <div class="detail">قیمت فروش پس از تخفیف: <b id="ck-after-val-mg"></b></div>
+      </div>
     </div>
   </div>
   <!-- حالت چهارم: از قیمت فروش و تخفیف، قیمت خرید -->
@@ -356,7 +383,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       <h2 id="dc-title">قیمت نهایی</h2>
       <div class="price" id="dc-cost"></div>
       <div class="detail">مبلغ تخفیف: <b id="dc-amount"></b></div>
-      <div class="detail"><span id="dc-l2"></span>: <b id="dc-sale"></b></div>
+      <div class="detail"><span><span id="dc-l2"></span>:</span> <b id="dc-sale"></b></div>
     </div>
   </div>
   <div class="actions" id="actions" hidden>
@@ -549,8 +576,10 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
 
   function showCost(saleBefore, pct, d) {
     const sale = saleBefore * (1 - d / 100);
-    document.getElementById('ck-after').hidden = !(d > 0);
-    if (d > 0) setMoney('ck-after-val', sale);
+    ['mk', 'mg'].forEach(k => {
+      document.getElementById('ck-after-' + k).hidden = !(d > 0);
+      if (d > 0) setMoney('ck-after-val-' + k, sale);
+    });
     const p = pct / 100;
     if (1 + p <= 0) {
       setText('ck-cost', '—');
