@@ -228,6 +228,12 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   #pm-seg button { border: 1.5px solid var(--border); color: var(--muted); background: transparent; padding: 10px 6px; }
   #pm-seg button.on { background: var(--res-bg); color: var(--res-title); border-color: color-mix(in srgb, var(--ac) 55%, transparent); box-shadow: none; }
 
+  /* ===== برچسب و فیلد روبه‌روی هم در یک ردیف ===== */
+  .field { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 12px 0; }
+  .field > label { margin: 0; flex: none; white-space: nowrap; }
+  .field > input { flex: 1 1 0; min-width: 0; width: auto; text-align: left; }
+  .field > .seg { order: -1; flex: 0 0 100%; margin: 0 0 4px; }
+  .field > .err { flex: 0 0 100%; }
 </style>
 </head>
 <body>
