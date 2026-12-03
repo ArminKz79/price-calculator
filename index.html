@@ -223,10 +223,6 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   .foot b { color: var(--text); }
   .spacer { flex: 1; min-height: 24px; }
 
-  /* مارک‌آپ و مارجین: دو دکمه جدا با رنگ تأکید برنامه */
-  #pm-seg { background: none; border: 1px solid transparent; padding: 3px; gap: 10px; }
-  #pm-seg button { border: 1.5px solid var(--border); color: var(--muted); background: transparent; padding: 10px 6px; }
-  #pm-seg button.on { background: var(--res-bg); color: var(--res-title); border-color: color-mix(in srgb, var(--ac) 55%, transparent); box-shadow: none; }
 
   /* ===== برچسب و فیلد روبه‌روی هم در یک ردیف ===== */
   .field { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 12px 0; }
@@ -250,7 +246,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
 
   /* فقط گوشی (صفحه‌ی باریک و لمسی): قیمت زیر عنوان سمت چپ بنشیند. ویندوز/دسکتاپ بدون تغییر */
   @media (max-width: 520px) and (pointer: coarse) {
-    .card.pad .result > .price { margin-inline-start: auto; }
+    .card.pad .result > .price { margin-left: 0; margin-right: auto; }
   }
 
   /* ===== نوار تب‌ها: متمایز از پس‌زمینه + آیکون دقیقاً هم‌تراز با متن ===== */
@@ -266,11 +262,14 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ac) 55%, transparent) inset, 0 1px 4px color-mix(in srgb, var(--text) 16%, transparent);
   }
 
-  /* ===== دکمه‌های مارک‌آپ/مارجین (و قیمت نهایی/اصلی): آیکون هم‌تراز + کادر پررنگ‌تر ===== */
-  #pm-seg button, #disc-seg button { line-height: 1.4; }
-  #pm-seg button svg, #disc-seg button svg { transform: none; }
-  #pm-seg button { border: 2px solid color-mix(in srgb, var(--text) 32%, transparent); color: var(--text); }
-  #pm-seg button.on { border-color: var(--ac); color: var(--res-title); }
+  /* ===== دکمه‌های قیمت نهایی/اصلی: آیکون هم‌تراز ===== */
+  #disc-seg button { line-height: 1.4; }
+  #disc-seg button svg { transform: none; }
+
+
+  /* فیلد غیرفعال */
+  .field.off > label { opacity: .45; }
+  .field.off > input { opacity: .45; cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -303,10 +302,6 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     </div>
     <div class="field">
       <label for="pct">سود (درصد)</label>
-      <div class="seg" id="pm-seg" role="group" aria-label="نوع سود">
-        <button type="button" id="pm-mk" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>مارک‌آپ</button>
-        <button type="button" id="pm-mg" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>مارجین</button>
-      </div>
       <input id="pct" type="text" inputmode="decimal" autocomplete="off" placeholder="۰٪">
     </div>
     <div class="field">
@@ -462,7 +457,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   const saleEl = document.getElementById('sale');
   const discEl = document.getElementById('disc');
   const errEl = document.getElementById('err');
-  const pmSeg = document.getElementById('pm-seg'), discSeg = document.getElementById('disc-seg');
+  const discSeg = document.getElementById('disc-seg');
   const errHome = errEl.parentNode, errNext = errEl.nextSibling;
   let errTarget = null;
   // پاک کردن خطا و برداشتن کادر قرمز
@@ -489,8 +484,6 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   let tab = 'sell';
   // حالت «قیمت فروش + تخفیف»: before = محاسبه قیمت قبل از تخفیف، after = محاسبه قیمت بعد از تخفیف، null = انتخاب نشده
   let discMode = 'after';
-  // انتخاب‌های مارک‌آپ و مارجین (هر دو می‌توانند هم‌زمان فعال باشند)
-  let useMk = false, useMg = false;
   // رند کردن مبالغ (تومان)
   let roundOn = false;
   const outCost = document.getElementById('out-cost');
@@ -559,7 +552,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       setText('mg-profit', '—');
       setText('mg-real', '—');
       document.getElementById('mg-disc').hidden = true;
-      if (useMg) showErr('مارجین باید کمتر از ۱۰۰٪ باشد.', pctEl);
+      showErr('مارجین باید کمتر از ۱۰۰٪ باشد (مارک‌آپ محاسبه شد).', pctEl);
     } else {
       const mgPrice = cost / (1 - p);
       const mgProfit = mgPrice - cost;
@@ -569,8 +562,6 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       setText('mg-real', fmt(mgReal) + '٪');
       showDisc('mg', mgPrice, cost, d);
     }
-    document.getElementById('res-mk').hidden = !useMk;
-    document.getElementById('res-mg').hidden = !useMg;
     outPrice.hidden = false;
   }
 
@@ -592,14 +583,12 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     if (p >= 1) {
       setText('cg-cost', '—');
       setText('cg-profit', '—');
-      if (useMg) showErr('مارجین باید کمتر از ۱۰۰٪ باشد.', pctEl);
+      showErr('مارجین باید کمتر از ۱۰۰٪ باشد (مارک‌آپ محاسبه شد).', pctEl);
     } else {
       const c = sale * (1 - p);
       setMoney('cg-cost', c);
       setMoney('cg-profit', sale - c);
     }
-    document.getElementById('rc-mk').hidden = !useMk;
-    document.getElementById('rc-mg').hidden = !useMg;
     outCost.hidden = false;
   }
 
@@ -624,7 +613,6 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
 
     if (tab === 'sell') {
       if (!(hasCost && hasPct)) return;
-      if (!useMk && !useMg) { showErr('لطفاً یکی از گزینه‌ها یا هر دو را انتخاب کنید.', pmSeg); return; }
       const cost = readField(costEl, 'قیمت خرید'); if (cost === null) return;
       const pct = readField(pctEl, null); if (pct === null) return;
       showPrice(cost, pct, d);
@@ -635,7 +623,6 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       showProfit(cost, sale, d);
     } else if (tab === 'buy') {
       if (!(hasSale && hasPct)) return;
-      if (!useMk && !useMg) { showErr('لطفاً یکی از گزینه‌ها یا هر دو را انتخاب کنید.', pmSeg); return; }
       const sale = readField(saleEl, 'قیمت فروش'); if (sale === null) return;
       const pct = readField(pctEl, null); if (pct === null) return;
       showCost(sale, pct, d);
@@ -670,7 +657,14 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     return Math.sign(n) * Math.round(a / step) * step;
   }
   const roundBtn = document.getElementById('round-btn');
+  // در تب‌های فروش و خرید، تخفیف تا وارد شدن سود غیرفعال است
+  function updateDiscEnabled() {
+    const off = (tab === 'sell' || tab === 'buy') && pctEl.value.trim() === '';
+    discEl.disabled = off;
+    fieldOf('disc').classList.toggle('off', off);
+  }
   function calc() {
+    updateDiscEnabled();
     calcCore();
     // دکمه رند کردن فقط وقتی نتیجه‌ای نمایش داده شده باشد دیده می‌شود
     roundBtn.hidden = outPrice.hidden && outProfit.hidden && outCost.hidden && outDisc.hidden;
@@ -689,26 +683,14 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   saleEl.addEventListener('input', () => { mode = 'sale'; groupInput(saleEl); calc(); });
   pctEl.addEventListener('input', () => { faInput(pctEl); mode = 'pct'; calc(); });
   discEl.addEventListener('input', () => { faInput(discEl); calc(); });
-  function bindToggle(id, getSet) {
-    const el = document.getElementById(id);
-    el.addEventListener('click', () => {
-      const on = getSet();
-      el.classList.toggle('on', on);
-      el.setAttribute('aria-pressed', on);
-      calc();
-    });
-  }
-  bindToggle('pm-mk', () => (useMk = !useMk));
-  bindToggle('pm-mg', () => (useMg = !useMg));
   document.getElementById('clear-btn').addEventListener('click', () => {
     costEl.value = pctEl.value = saleEl.value = discEl.value = '';
     mode = 'pct';
     discMode = 'after';
-    useMk = useMg = false;
     roundOn = false;
     roundBtn.classList.remove('on');
     roundBtn.setAttribute('aria-pressed', 'false');
-    ['dm-before', 'dm-after', 'pm-mk', 'pm-mg'].forEach(id => {
+    ['dm-before', 'dm-after'].forEach(id => {
       const b = document.getElementById(id);
       b.classList.remove('on');
       b.setAttribute('aria-pressed', 'false');
@@ -743,12 +725,12 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   }
   const fieldOf = id => document.getElementById(id).closest('.field');
   // هر تب اطلاعات مستقل خودش را دارد (اعداد، مارک‌آپ/مارجین، رند کردن، نوع قیمت در تخفیف)
-  const newTabState = () => ({ cost: '', pct: '', sale: '', disc: '', useMk: false, useMg: false, round: false, discMode: 'after' });
+  const newTabState = () => ({ cost: '', pct: '', sale: '', disc: '', round: false, discMode: 'after' });
   const tabState = { sell: newTabState(), profit: newTabState(), buy: newTabState(), disc: newTabState() };
   let tabInited = false;
   function saveState() {
     tabState[tab] = { cost: costEl.value, pct: pctEl.value, sale: saleEl.value, disc: discEl.value,
-      useMk, useMg, round: roundOn, discMode };
+      round: roundOn, discMode };
   }
   function setOn(id, on) {
     const b = document.getElementById(id);
@@ -758,8 +740,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   function loadState(t) {
     const st = tabState[t];
     costEl.value = st.cost; pctEl.value = st.pct; saleEl.value = st.sale; discEl.value = st.disc;
-    useMk = st.useMk; useMg = st.useMg; roundOn = st.round; discMode = st.discMode;
-    setOn('pm-mk', useMk); setOn('pm-mg', useMg);
+    roundOn = st.round; discMode = st.discMode;
     setOn('round-btn', roundOn);
     setOn('dm-after', discMode === 'after'); setOn('dm-before', discMode === 'before');
   }
@@ -775,7 +756,11 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     });
     const show = TAB_FIELDS[t];
     let lastVisible = null;
-    ['cost', 'pct', 'sale', 'disc'].forEach(id => {
+    // ترتیب فیلدها: در تب خرید «قیمت فروش» قبل از «سود» می‌آید
+    const order = t === 'buy' ? ['cost', 'sale', 'pct', 'disc'] : ['cost', 'pct', 'sale', 'disc'];
+    const card = fieldOf('cost').parentNode;
+    order.forEach(id => card.appendChild(fieldOf(id)));
+    order.forEach(id => {
       const f = fieldOf(id);
       f.hidden = show.indexOf(id) === -1;
       f.classList.remove('last');
