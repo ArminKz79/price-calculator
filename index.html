@@ -428,14 +428,23 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     return toFaNum(rounded.toLocaleString('en-US', { maximumFractionDigits: 2 }));
   }
   // فارسی‌سازی ارقامی که کاربر در فیلد درصد تایپ می‌کند (با حفظ مکان‌نما)
+  // علامت منفی (- یا −) در هیچ فیلدی مجاز نیست: فیلد خودکار پاک می‌شود
+  const hasMinus = v => /[-\u2212\u2013\u2012\u2010]/.test(v);
   function faInput(el) {
-    const a = el.selectionStart, b = el.selectionEnd;
-    const v = toFaDigits(toEnDigits(el.value)).replace(/\./g, '٫');
+    if (hasMinus(el.value)) { el.value = ''; return; }
+    let a = el.selectionStart, b = el.selectionEnd;
+    let v = toFaDigits(toEnDigits(el.value)).replace(/\./g, '٫');
+    // صفرهای اضافه ابتدای عدد حذف می‌شود («۰۲۰» ← «۲۰»)؛ «۰٫۵» و «۰» دست‌نخورده می‌مانند
+    const trimmed = v.replace(/^(-?)۰+(?=[۰-۹])/, '$1');
+    const removed = v.length - trimmed.length;
+    v = trimmed;
+    if (removed) { a = Math.max(0, a - removed); b = Math.max(0, b - removed); }
     if (v !== el.value) { el.value = v; try { el.setSelectionRange(a, b); } catch (e) {} }
   }
 
   // جداکننده سه‌رقمی هنگام تایپ، با حفظ جای مکان‌نما
   function groupInput(el) {
+    if (hasMinus(el.value)) { el.value = ''; return; }
     const raw = el.value;
     const caret = el.selectionStart == null ? raw.length : el.selectionStart;
     const isSig = ch => /[0-9۰-۹٠-٩.٫]/.test(ch);
@@ -660,7 +669,12 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   costEl.addEventListener('input', () => { groupInput(costEl); calc(); });
   saleEl.addEventListener('input', () => { mode = 'sale'; groupInput(saleEl); calc(); });
   pctEl.addEventListener('input', () => { faInput(pctEl); mode = 'pct'; calc(); });
-  discEl.addEventListener('input', () => { faInput(discEl); calc(); });
+  discEl.addEventListener('input', () => {
+    faInput(discEl);
+    // اگر فقط صفر وارد شد، خودکار پاک می‌شود (تخفیف صفر یعنی بدون تخفیف)
+    if (/^۰+$/.test(discEl.value)) discEl.value = '';
+    calc();
+  });
   document.getElementById('clear-btn').addEventListener('click', () => {
     costEl.value = pctEl.value = saleEl.value = discEl.value = '';
     roundOn = false;
