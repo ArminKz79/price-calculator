@@ -235,18 +235,19 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   .card.pad .result { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 2px; padding: 10px 14px; }
   .card.pad .result[hidden] { display: none; }
   .card.pad .result:not([hidden]) ~ .result:not([hidden]) { margin-top: 8px; }
-  .card.pad .result h2 { order: 1; flex: 1 1 auto; margin: 0; font-size: 13px; }
+  .card.pad .result h2 { order: 1; flex: 1 1 auto; margin: 0; font-size: 14px; }
   .card.pad .result > .price { order: 2; flex: none; font-size: 24px; line-height: 1.3; text-align: left; }
   .card.pad .result::after { content: ""; order: 3; flex: 0 0 100%; height: 0; }
   .card.pad .result > .detail, .card.pad .result > .extra { order: 4; flex: 0 0 100%; }
-  .card.pad .detail { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; font-size: 13px; line-height: 1.55; }
-  .card.pad .detail b { text-align: left; }
+  .card.pad .detail { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; font-size: 14px; line-height: 1.55; }
+  .card.pad .detail b { text-align: left; font-size: 18px; }
   .card.pad .result > .extra:not([hidden]) { margin-top: 4px; padding-top: 4px; border-top: 1px dashed color-mix(in srgb, var(--ac) 30%, transparent); }
   .extra[hidden] { display: none; }
 
-  /* فقط گوشی (صفحه‌ی باریک و لمسی): قیمت زیر عنوان سمت چپ بنشیند. ویندوز/دسکتاپ بدون تغییر */
-  @media (max-width: 520px) and (pointer: coarse) {
-    .card.pad .result > .price { margin-left: 0; margin-right: auto; }
+  /* گوشی و تبلت (اندروید/آیفون): عنوان یک ردیف، عدد بزرگ در ردیف بعد و سمت چپ. ویندوز/دسکتاپ: عنوان و عدد روبروی هم */
+  @media (pointer: coarse) {
+    .card.pad .result h2 { flex: 0 0 100%; }
+    .card.pad .result > .price { flex: 0 0 100%; }
   }
 
   /* ===== نوار تب‌ها: متمایز از پس‌زمینه + آیکون دقیقاً هم‌تراز با متن ===== */
@@ -270,6 +271,20 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   /* فیلد غیرفعال */
   .field.off > label { opacity: .45; }
   .field.off > input { opacity: .45; cursor: not-allowed; }
+
+  /* ===== دسکتاپ (ویندوز/مک): فاصله‌ها فشرده‌تر تا همه‌چیز در یک صفحه جا شود؛ نوار پایین کمی بالاتر از لبه ===== */
+  @media (min-width: 700px) and (hover: hover) and (pointer: fine) {
+    body { padding: 8px 16px 18px; }
+    .topbar { margin: 0 0 12px; }
+    .tabs { margin-bottom: 10px; }
+    .card { margin-bottom: 10px; }
+    .field { padding: 8px 0; }
+    .card.pad .result { padding: 8px 14px; }
+    .actions { margin-bottom: 8px; }
+    details { margin-bottom: 0; }
+    summary { padding: 4px 0; }
+    .spacer { min-height: 8px; }
+  }
 </style>
 </head>
 <body>
@@ -480,7 +495,9 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
 
   function setText(id, t) { document.getElementById(id).textContent = t; }
   // تومان و عدد هر کدام به‌صورت جدا چیده می‌شوند تا ترتیب همیشه ثابت بماند
+  let moneyVals = []; // مبلغ‌های خام این محاسبه، برای تشخیص نیاز به رند کردن
   function setMoney(id, n) {
+    moneyVals.push(n);
     document.getElementById(id).innerHTML = '<bdi>تومان</bdi> <bdi>' + fmt(roundOn ? roundNice(n) : n) + '</bdi>';
   }
 
@@ -619,9 +636,12 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   }
   function calc() {
     updateDiscEnabled();
+    moneyVals = [];
     calcCore();
-    // دکمه رند کردن فقط وقتی نتیجه‌ای نمایش داده شده باشد دیده می‌شود
-    roundBtn.hidden = outPrice.hidden && outProfit.hidden && outCost.hidden && outDisc.hidden;
+    // دکمه رند کردن فقط وقتی نتیجه‌ای نمایش داده شده و دست‌کم یکی از مبلغ‌ها رند نیست دیده می‌شود
+    const noResult = outPrice.hidden && outProfit.hidden && outCost.hidden && outDisc.hidden;
+    const needsRound = moneyVals.some(n => Math.abs(roundNice(n) - n) >= 0.005);
+    roundBtn.hidden = noResult || !needsRound;
     // دکمه پاک کردن فقط وقتی دست‌کم یک عدد وارد شده دیده می‌شود
     const clearBtn = document.getElementById('clear-btn');
     clearBtn.hidden = [costEl, pctEl, saleEl, discEl].every(el => el.value.trim() === '');
