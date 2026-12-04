@@ -368,17 +368,13 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       <h2>قیمت خرید با مارک‌آپ</h2>
       <div class="price" id="ck-cost"></div>
       <div class="detail">سود: <b id="ck-profit"></b></div>
-      <div class="extra" id="ck-after-mk" hidden>
-        <div class="detail">قیمت فروش (پس از تخفیف): <b id="ck-after-val-mk"></b></div>
-      </div>
+      <div class="detail"><span><span id="ck-pctlabel"></span>:</span> <b id="ck-real"></b></div>
     </div>
     <div class="result" id="rc-mg">
       <h2>قیمت خرید با مارجین</h2>
       <div class="price" id="cg-cost"></div>
       <div class="detail">سود: <b id="cg-profit"></b></div>
-      <div class="extra" id="ck-after-mg" hidden>
-        <div class="detail">قیمت فروش (پس از تخفیف): <b id="ck-after-val-mg"></b></div>
-      </div>
+      <div class="detail"><span><span id="cg-pctlabel"></span>:</span> <b id="cg-real"></b></div>
     </div>
   </div>
   <!-- حالت چهارم: از قیمت فروش و تخفیف، قیمت خرید -->
@@ -554,27 +550,32 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
 
   function showCost(saleBefore, pct, d) {
     const sale = saleBefore * (1 - d / 100);
-    ['mk', 'mg'].forEach(k => {
-      document.getElementById('ck-after-' + k).hidden = !(d > 0);
-      if (d > 0) setMoney('ck-after-val-' + k, sale);
-    });
+    // درصد سود نسبت به قیمت فروش (بدون تخفیف «حقیقی»، با تخفیف «نهایی»)
+    const label = d > 0 ? 'درصد سود نهایی' : 'درصد سود حقیقی';
+    const realText = c => (sale === 0 ? '—' : fmt(((sale - c) / sale) * 100) + '٪');
+    setText('ck-pctlabel', label);
+    setText('cg-pctlabel', label);
     const p = pct / 100;
     if (1 + p <= 0) {
       setText('ck-cost', '—');
       setText('ck-profit', '—');
+      setText('ck-real', '—');
     } else {
       const c = sale / (1 + p);
       setMoney('ck-cost', c);
       setMoney('ck-profit', sale - c);
+      setText('ck-real', realText(c));
     }
     if (p >= 1) {
       setText('cg-cost', '—');
       setText('cg-profit', '—');
+      setText('cg-real', '—');
       showErr('مارجین باید کمتر از ۱۰۰٪ باشد (مارک‌آپ محاسبه شد).', pctEl);
     } else {
       const c = sale * (1 - p);
       setMoney('cg-cost', c);
       setMoney('cg-profit', sale - c);
+      setText('cg-real', realText(c));
     }
     outCost.hidden = false;
   }
@@ -596,7 +597,8 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       if (isNaN(pv)) { showErr('لطفاً فقط عدد وارد کنید.', pctEl); return; }
       if (pv <= 0 || pv > 100) { showErr('سود (درصد) باید بیشتر از ۰ و حداکثر ۱۰۰ باشد.', pctEl); return; }
     }
-    const d = readDisc(); if (d === null) return;
+    // در تب خرید فیلد تخفیف وجود ندارد
+    const d = tab === 'buy' ? 0 : readDisc(); if (d === null) return;
 
     if (tab === 'sell') {
       if (!(hasCost && hasPct)) return;
@@ -696,7 +698,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   const TAB_FIELDS = {
     sell:   ['cost', 'pct', 'disc'],
     profit: ['cost', 'sale', 'disc'],
-    buy:    ['sale', 'pct', 'disc'],
+    buy:    ['sale', 'pct'],
     disc:   ['sale', 'disc']
   };
   function updateLabels() {
