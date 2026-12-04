@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://arminkz79.github.io/product-profit-calculation/">
-    <img src="https://img.shields.io/badge/مشاهده_و_اجرای_برنامه-2962FF?style=for-the-badge&logo=googlechrome&logoColor=white" alt="اجرای برنامه">
+    <img src="https://img.shields.io/badge/ARMINKZ79.GITHUB.IO/PRODUCT--PROFIT--CALCULATION-14866D?style=for-the-badge&label=مشاهده_و_اجرای_برنامه&labelColor=555555" alt="مشاهده و اجرای برنامه">
   </a>
 </p>
 
