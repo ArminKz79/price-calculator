@@ -357,9 +357,6 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       <div class="price" id="pf-amount"></div>
       <div class="detail">درصد سود روی قیمت خرید (مارک‌آپ): <b id="pf-mk"></b></div>
       <div class="detail">درصد سود روی قیمت فروش (مارجین): <b id="pf-mg"></b></div>
-      <div class="extra" id="pf-after" hidden>
-        <div class="detail">قیمت فروش پس از تخفیف: <b id="pf-after-val"></b></div>
-      </div>
     </div>
   </div>
   <!-- حالت سوم: از قیمت فروش و درصد سود، قیمت خرید -->
@@ -548,6 +545,18 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     outPrice.hidden = false;
   }
 
+  // تب سود: از قیمت خرید و قیمت فروش، مبلغ سود و درصدهای مارک‌آپ و مارجین
+  function showProfit(cost, sale) {
+    const profit = sale - cost;
+    const sign = profit < 0 ? '−' : '';
+    setText('pf-title', profit < 0 ? 'مبلغ زیان' : 'مبلغ سود');
+    setMoney('pf-amount', Math.abs(profit));
+    setText('pf-mk', cost === 0 ? '—' : sign + fmt(Math.abs(profit / cost) * 100) + '٪');
+    setText('pf-mg', sale === 0 ? '—' : sign + fmt(Math.abs(profit / sale) * 100) + '٪');
+    document.getElementById('pf-box').classList.toggle('loss', profit < 0);
+    outProfit.hidden = false;
+  }
+
   function showCost(saleBefore, pct, d) {
     const sale = saleBefore * (1 - d / 100);
     // درصد سود نسبت به قیمت فروش (بدون تخفیف «حقیقی»، با تخفیف «نهایی»)
@@ -597,8 +606,8 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       if (isNaN(pv)) { showErr('لطفاً فقط عدد وارد کنید.', pctEl); return; }
       if (pv <= 0 || pv > 100) { showErr('سود (درصد) باید بیشتر از ۰ و حداکثر ۱۰۰ باشد.', pctEl); return; }
     }
-    // در تب خرید فیلد تخفیف وجود ندارد
-    const d = tab === 'buy' ? 0 : readDisc(); if (d === null) return;
+    // در تب‌های خرید و سود فیلد تخفیف وجود ندارد
+    const d = (tab === 'buy' || tab === 'profit') ? 0 : readDisc(); if (d === null) return;
 
     if (tab === 'sell') {
       if (!(hasCost && hasPct)) return;
@@ -609,7 +618,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       if (!(hasCost && hasSale)) return;
       const cost = readField(costEl, 'قیمت خرید'); if (cost === null) return;
       const sale = readField(saleEl, 'قیمت فروش'); if (sale === null) return;
-      showProfit(cost, sale, d);
+      showProfit(cost, sale);
     } else if (tab === 'buy') {
       if (!(hasSale && hasPct)) return;
       const sale = readField(saleEl, 'قیمت فروش'); if (sale === null) return;
@@ -642,10 +651,9 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     return Math.sign(n) * Math.round(a / step) * step;
   }
   const roundBtn = document.getElementById('round-btn');
-  // تخفیف تا کامل شدن ورودی‌های اصلی غیرفعال است: در فروش و خرید تا وارد شدن سود، در سود تا وارد شدن قیمت خرید و فروش
+  // تخفیف تا کامل شدن ورودی‌های اصلی غیرفعال است: در فروش تا وارد شدن سود
   function updateDiscEnabled() {
-    const off = ((tab === 'sell' || tab === 'buy') && pctEl.value.trim() === '') ||
-                (tab === 'profit' && (costEl.value.trim() === '' || saleEl.value.trim() === ''));
+    const off = (tab === 'sell' || tab === 'buy') && pctEl.value.trim() === '';
     discEl.disabled = off;
     fieldOf('disc').classList.toggle('off', off);
   }
@@ -697,7 +705,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   // تب‌های بالای صفحه: هر تب فقط فیلدهای لازم خودش را نشان می‌دهد
   const TAB_FIELDS = {
     sell:   ['cost', 'pct', 'disc'],
-    profit: ['cost', 'sale', 'disc'],
+    profit: ['cost', 'sale'],
     buy:    ['sale', 'pct'],
     disc:   ['sale', 'disc']
   };
