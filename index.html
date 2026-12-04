@@ -318,20 +318,18 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   <!-- حالت اول: از درصد سود، قیمت فروش -->
   <div class="card pad" id="out-price" hidden>
     <div class="result" id="res-mk">
-      <h2>مارک‌آپ (محاسبه سود روی قیمت خرید)</h2>
+      <h2>قیمت فروش با مارک‌آپ</h2>
       <div class="price" id="mk-price"></div>
       <div class="detail">سود: <b id="mk-profit"></b></div>
       <div class="extra" id="mk-disc" hidden>
-        <div class="detail">قیمت (با تخفیف): <b id="mk-after"></b></div>
         <div class="detail">سود (با تخفیف): <b id="mk-aprofit"></b></div>
       </div>
     </div>
     <div class="result" id="res-mg">
-      <h2>مارجین (محاسبه سود روی قیمت فروش)</h2>
+      <h2>قیمت فروش با مارجین</h2>
       <div class="price" id="mg-price"></div>
       <div class="detail">سود: <b id="mg-profit"></b></div>
       <div class="extra" id="mg-disc" hidden>
-        <div class="detail">قیمت (با تخفیف): <b id="mg-after"></b></div>
         <div class="detail">سود (با تخفیف): <b id="mg-aprofit"></b></div>
       </div>
     </div>
@@ -354,17 +352,17 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     <div class="result" id="rc-mk">
       <h2>قیمت خرید با مارک‌آپ</h2>
       <div class="price" id="ck-cost"></div>
-      <div class="detail">مبلغ سود: <b id="ck-profit"></b></div>
+      <div class="detail">سود: <b id="ck-profit"></b></div>
       <div class="extra" id="ck-after-mk" hidden>
-        <div class="detail">قیمت فروش پس از تخفیف: <b id="ck-after-val-mk"></b></div>
+        <div class="detail">قیمت فروش (پس از تخفیف): <b id="ck-after-val-mk"></b></div>
       </div>
     </div>
     <div class="result" id="rc-mg">
       <h2>قیمت خرید با مارجین</h2>
       <div class="price" id="cg-cost"></div>
-      <div class="detail">مبلغ سود: <b id="cg-profit"></b></div>
+      <div class="detail">سود: <b id="cg-profit"></b></div>
       <div class="extra" id="ck-after-mg" hidden>
-        <div class="detail">قیمت فروش پس از تخفیف: <b id="ck-after-val-mg"></b></div>
+        <div class="detail">قیمت فروش (پس از تخفیف): <b id="ck-after-val-mg"></b></div>
       </div>
     </div>
   </div>
@@ -515,7 +513,6 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     box.hidden = !(d > 0);
     if (d > 0) {
       const after = base * (1 - d / 100);
-      setMoney(id + '-after', after);
       const fp = after - cost;
       setProfitLine(id + '-aprofit', fp, after === 0 ? '' : (fp < 0 ? '−' : '') + fmt(Math.abs(fp / after) * 100) + '٪', 'سود نهایی');
       box.classList.toggle('loss', after - cost < 0);
@@ -542,7 +539,8 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     const mkPrice = cost * (1 + p);
     const mkProfit = mkPrice - cost;
     const mkReal = mkPrice === 0 ? 0 : (mkProfit / mkPrice) * 100;
-    setMoney('mk-price', mkPrice);
+    // با تخفیف، همان عدد بزرگ قیمتِ پس از تخفیف را نشان می‌دهد
+    setMoney('mk-price', d > 0 ? mkPrice * (1 - d / 100) : mkPrice);
     setProfitLine('mk-profit', mkProfit, fmt(mkReal) + '٪', 'سود حقیقی');
     showDisc('mk', mkPrice, cost, d);
 
@@ -555,7 +553,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       const mgPrice = cost / (1 - p);
       const mgProfit = mgPrice - cost;
       const mgReal = mgPrice === 0 ? 0 : (mgProfit / mgPrice) * 100;
-      setMoney('mg-price', mgPrice);
+      setMoney('mg-price', d > 0 ? mgPrice * (1 - d / 100) : mgPrice);
       setProfitLine('mg-profit', mgProfit, fmt(mgReal) + '٪', 'سود حقیقی');
       showDisc('mg', mgPrice, cost, d);
     }
