@@ -272,13 +272,17 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   .field.off > label { opacity: .45; }
   .field.off > input { opacity: .45; cursor: not-allowed; }
 
+  /* فیلدهای ورودی فشرده‌تر */
+  .field { padding: 10px 0; }
+  .field > input { padding: 2px 0; }
+
   /* ===== دسکتاپ (ویندوز/مک): فاصله‌ها فشرده‌تر تا همه‌چیز در یک صفحه جا شود؛ نوار پایین کمی بالاتر از لبه ===== */
   @media (min-width: 700px) and (hover: hover) and (pointer: fine) {
     body { padding: 8px 16px 18px; }
     .topbar { margin: 0 0 12px; }
     .tabs { margin-bottom: 10px; }
     .card { margin-bottom: 10px; }
-    .field { padding: 8px 0; }
+    .field { padding: 6px 0; }
     .card.pad .result { padding: 8px 14px; }
     .actions { margin-bottom: 8px; }
     details { margin-bottom: 0; }
