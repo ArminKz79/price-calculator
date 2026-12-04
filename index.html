@@ -82,7 +82,7 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     color: var(--text);
     font-family: "Vazirmatn", Tahoma, "Segoe UI", system-ui, sans-serif;
     line-height: 1.7;
-    padding: 12px 16px 32px;
+    padding: 12px 16px 10px;
   }
   .wrap { width: 100%; max-width: 480px; margin: 0 auto; flex: 1; display: flex; flex-direction: column; }
   .topbar { position: relative; display: flex; align-items: center; justify-content: space-between; margin: 4px 0 22px; }
@@ -321,17 +321,13 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
       <h2>قیمت فروش با مارک‌آپ</h2>
       <div class="price" id="mk-price"></div>
       <div class="detail">سود: <b id="mk-profit"></b></div>
-      <div class="extra" id="mk-disc" hidden>
-        <div class="detail">سود (با تخفیف): <b id="mk-aprofit"></b></div>
-      </div>
+      <div class="detail"><span><span id="mk-pctlabel"></span>:</span> <b id="mk-real"></b></div>
     </div>
     <div class="result" id="res-mg">
       <h2>قیمت فروش با مارجین</h2>
       <div class="price" id="mg-price"></div>
       <div class="detail">سود: <b id="mg-profit"></b></div>
-      <div class="extra" id="mg-disc" hidden>
-        <div class="detail">سود (با تخفیف): <b id="mg-aprofit"></b></div>
-      </div>
+      <div class="detail"><span><span id="mg-pctlabel"></span>:</span> <b id="mg-real"></b></div>
     </div>
   </div>
 
@@ -488,12 +484,6 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     document.getElementById(id).innerHTML = '<bdi>تومان</bdi> <bdi>' + fmt(roundOn ? roundNice(n) : n) + '</bdi>';
   }
 
-  // مبلغ + درصد داخل پرانتز، مثل «۸۰٬۰۰۰ تومان (سود حقیقی: ۱۶٫۶۷٪)»
-  function setProfitLine(id, n, pctStr, label) {
-    const m = '<bdi>تومان</bdi> <bdi>' + fmt(roundOn ? roundNice(n) : n) + '</bdi>';
-    document.getElementById(id).innerHTML = (pctStr ? '<bdi dir="rtl">(' + label + ': ' + pctStr + ')</bdi> ' : '') + m;
-  }
-
   function readField(el, name) {
     const v = parseNum(el.value);
     if (isNaN(v)) { showErr('لطفاً فقط عدد وارد کنید.', el); return null; }
@@ -508,54 +498,26 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     if (v <= 0 || v > 100) { showErr('تخفیف (درصد) باید بیشتر از ۰ و حداکثر ۱۰۰ باشد.', discEl); return null; }
     return v;
   }
-  function showDisc(id, base, cost, d) {
-    const box = document.getElementById(id + '-disc');
-    box.hidden = !(d > 0);
-    if (d > 0) {
-      const after = base * (1 - d / 100);
-      const fp = after - cost;
-      setProfitLine(id + '-aprofit', fp, after === 0 ? '' : (fp < 0 ? '−' : '') + fmt(Math.abs(fp / after) * 100) + '٪', 'سود نهایی');
-      box.classList.toggle('loss', after - cost < 0);
-    }
+  // یک کارت (مارک‌آپ یا مارجین): بدون تخفیف قیمت و سود و «سود حقیقی»، با تخفیف قیمت و سود و «سود نهایی» پس از تخفیف
+  function fillSell(k, base, cost, d) {
+    const after = d > 0 ? base * (1 - d / 100) : base;
+    const profit = after - cost;
+    setText(k + '-pctlabel', d > 0 ? 'درصد سود نهایی' : 'درصد سود حقیقی');
+    setMoney(k + '-price', after);
+    setMoney(k + '-profit', profit);
+    setText(k + '-real', after === 0 ? '—' : (profit < 0 ? '−' : '') + fmt(Math.abs(profit / after) * 100) + '٪');
+    document.getElementById('res-' + k).classList.toggle('loss', profit < 0);
   }
-
-  function showProfit(cost, saleBefore, d) {
-    const sale = saleBefore * (1 - d / 100);
-    const profit = sale - cost;
-    document.getElementById('pf-after').hidden = !(d > 0);
-    if (d > 0) setMoney('pf-after-val', sale);
-    const box = document.getElementById('pf-box');
-    box.classList.toggle('loss', profit < 0);
-    setText('pf-title', profit < 0 ? 'مبلغ ضرر' : 'مبلغ سود');
-    setMoney('pf-amount', Math.abs(profit));
-    const sign = profit < 0 ? '−' : '';
-    setText('pf-mk', cost === 0 ? '—' : sign + fmt(Math.abs(profit / cost) * 100) + '٪');
-    setText('pf-mg', sale === 0 ? '—' : sign + fmt(Math.abs(profit / sale) * 100) + '٪');
-    outProfit.hidden = false;
-  }
-
   function showPrice(cost, pct, d) {
     const p = pct / 100;
-    const mkPrice = cost * (1 + p);
-    const mkProfit = mkPrice - cost;
-    const mkReal = mkPrice === 0 ? 0 : (mkProfit / mkPrice) * 100;
-    // با تخفیف، همان عدد بزرگ قیمتِ پس از تخفیف را نشان می‌دهد
-    setMoney('mk-price', d > 0 ? mkPrice * (1 - d / 100) : mkPrice);
-    setProfitLine('mk-profit', mkProfit, fmt(mkReal) + '٪', 'سود حقیقی');
-    showDisc('mk', mkPrice, cost, d);
-
+    fillSell('mk', cost * (1 + p), cost, d);
     if (p >= 1) {
-      setText('mg-price', '—');
-      setText('mg-profit', '—');
-      document.getElementById('mg-disc').hidden = true;
+      ['price', 'profit', 'real'].forEach(x => setText('mg-' + x, '—'));
+      setText('mg-pctlabel', d > 0 ? 'درصد سود نهایی' : 'درصد سود حقیقی');
+      document.getElementById('res-mg').classList.remove('loss');
       showErr('مارجین باید کمتر از ۱۰۰٪ باشد (مارک‌آپ محاسبه شد).', pctEl);
     } else {
-      const mgPrice = cost / (1 - p);
-      const mgProfit = mgPrice - cost;
-      const mgReal = mgPrice === 0 ? 0 : (mgProfit / mgPrice) * 100;
-      setMoney('mg-price', d > 0 ? mgPrice * (1 - d / 100) : mgPrice);
-      setProfitLine('mg-profit', mgProfit, fmt(mgReal) + '٪', 'سود حقیقی');
-      showDisc('mg', mgPrice, cost, d);
+      fillSell('mg', cost / (1 - p), cost, d);
     }
     outPrice.hidden = false;
   }
