@@ -302,6 +302,44 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
     summary { padding: 4px 0; }
     .spacer { min-height: 8px; }
   }
+
+  /* بنر نصب برنامه */
+  .install {
+    position: fixed; z-index: 50;
+    left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+    max-width: 456px; margin: 0 auto;
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border-radius: 26px;
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(0,0,0,.22);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    transform: translateY(0); opacity: 1;
+    transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .25s;
+  }
+  .install[hidden] { display: none; }
+  .install.enter { transform: translateY(140%); opacity: 0; }
+  .install img { width: 52px; height: 52px; border-radius: 14px; flex: none; }
+  .install .it { flex: 1; min-width: 0; }
+  .install .it b { display: block; font-size: 15px; line-height: 1.5; }
+  .install .it span { display: block; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .install .go {
+    flex: none; min-height: 44px; padding: 8px 22px; border: 0; border-radius: 999px;
+    background: var(--ac); color: var(--acf);
+    font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: transform .1s;
+  }
+  .install .go:active { transform: scale(.97); }
+  .install .x {
+    flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: transparent; color: var(--muted); cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .install .x svg { width: 20px; height: 20px; }
+  .install .go:focus-visible, .install .x:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .install { transition: none; } }
+  @media (max-width: 360px) { .install .it span { display: none; } }
 </style>
 </head>
 <body>
@@ -411,6 +449,13 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   </details>
   <div class="spacer"></div>
   <footer class="foot">طراحی و توسعه با ❤️ توسط <b>آرمین کریم زاده</b></footer>
+</div>
+
+<div class="install enter" id="install" role="dialog" aria-label="نصب برنامه" hidden>
+  <img src="icons/icon-192.png" alt="" width="52" height="52">
+  <div class="it"><b id="install-title">نصب ماشین‌حساب</b><span id="install-sub">کاملاً آفلاین کار می‌کند</span></div>
+  <button type="button" class="go" id="install-go">نصب</button>
+  <button type="button" class="x" id="install-x" aria-label="بستن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 
 <script>
@@ -807,6 +852,41 @@ const syncTheme=()=>{if(tmode=='system')applyTheme()};
 if(MQ){if(MQ.addEventListener)MQ.addEventListener('change',syncTheme);else if(MQ.addListener)MQ.addListener(syncTheme)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncTheme()});
 addEventListener('pageshow',syncTheme);
+// بنر نصب برنامه (PWA)
+(function(){
+  const box=$('install'), go=$('install-go'), x=$('install-x'), sub=$('install-sub');
+  const KEY='install-dismissed', WAIT=7*24*3600*1000;
+  const standalone=()=>(matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  let dp=null, ios=false;
+  function dismissedRecently(){try{const t=+localStorage.getItem(KEY);return t&&Date.now()-t<WAIT}catch(_){return false}}
+  function remember(){try{localStorage.setItem(KEY,String(Date.now()))}catch(_){}}
+  function show(){
+    if(standalone()||dismissedRecently()||!box.hidden)return;
+    box.hidden=false;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.remove('enter')));
+  }
+  function hide(){
+    box.classList.add('enter');
+    setTimeout(()=>{box.hidden=true},400);
+  }
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;setTimeout(show,1200)});
+  addEventListener('appinstalled',()=>{dp=null;hide()});
+  x.addEventListener('click',()=>{remember();hide()});
+  go.addEventListener('click',async()=>{
+    if(dp){
+      const p=dp;dp=null;
+      try{await p.prompt();const r=await p.userChoice;if(r.outcome!=='accepted')remember()}catch(_){}
+      hide();
+    }else if(ios){
+      // آیفون نصب مستقیم را پشتیبانی نمی‌کند؛ راهنمای کوتاه نمایش داده می‌شود
+      if(go.dataset.step==='1'){remember();hide();return}
+      sub.textContent='دکمه اشتراک‌گذاری (⎙) را بزنید و «Add to Home Screen» را انتخاب کنید';
+      go.textContent='فهمیدم';go.dataset.step='1';
+    }
+  });
+  if(isIOS&&!standalone()){ios=true;setTimeout(show,1200)}
+})();
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 applyTheme();
 </script>

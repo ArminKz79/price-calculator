@@ -1,6 +1,6 @@
 // Service worker: کار آفلاین برای ماشین‌حساب قیمت
 // با هر تغییر در فایل‌ها، عدد نسخه را زیاد کنید تا کش قدیمی پاک شود
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = 'price-calc-' + VERSION;
 const CORE = [
   './',
