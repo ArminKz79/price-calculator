@@ -340,6 +340,15 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   .install .go:focus-visible, .install .x:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .install { transition: none; } }
   @media (max-width: 360px) { .install .it span { display: none; } }
+
+  /* انیمیشن ظاهر شدن نتیجه */
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes riseIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .out-in { animation: fadeIn .3s ease both; }
+  .out-in .result { animation: riseIn .4s cubic-bezier(.2,.8,.2,1) both; }
+  .out-in .result:nth-child(2) { animation-delay: .08s; }
+  .price, .detail b, .result b { font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { .out-in, .out-in .result { animation: none; } }
 </style>
 </head>
 <body>
@@ -557,12 +566,42 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   const outCost = document.getElementById('out-cost');
   const outDisc = document.getElementById('out-disc');
 
-  function setText(id, t) { document.getElementById(id).textContent = t; }
+  // شمارش نرم عدد: از مقدار فعلی (یا صفر در اولین نمایش) تا مقدار نهایی
+  const REDUCE = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function tween(el, text) {
+    if (el._raf) { cancelAnimationFrame(el._raf); el._raf = 0; }
+    const m = text.match(/[۰-۹٬٫]+/);
+    const to = m ? parseNum(m[0]) : NaN;
+    if (!m || isNaN(to) || REDUCE) { el.textContent = text; el._cur = isNaN(to) ? undefined : to; return; }
+    const from = el._cur === undefined ? 0 : el._cur;
+    if (from === to) { el.textContent = text; el._cur = to; return; }
+    const pre = text.slice(0, m.index), post = text.slice(m.index + m[0].length);
+    const hasDec = m[0].indexOf('٫') !== -1; // مبلغ‌های صحیح در حین شمارش هم صحیح دیده شوند
+    const t0 = performance.now(), dur = el._cur === undefined ? 750 : 350;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      if (k >= 1) { el.textContent = text; el._cur = to; el._raf = 0; return; }
+      el._cur = from + (to - from) * e;
+      el.textContent = pre + fmt(hasDec ? el._cur : Math.round(el._cur)) + post;
+      el._raf = requestAnimationFrame(step);
+    };
+    el._raf = requestAnimationFrame(step);
+  }
+  function resetTween(root) {
+    root.querySelectorAll('*').forEach(e => { if (e._raf) cancelAnimationFrame(e._raf); e._raf = 0; e._cur = undefined; });
+  }
+  function playIn(c) {
+    c.classList.remove('out-in'); void c.offsetWidth; c.classList.add('out-in');
+    clearTimeout(c._t); c._t = setTimeout(() => c.classList.remove('out-in'), 800);
+  }
+  function setText(id, t) { tween(document.getElementById(id), t); }
   // تومان و عدد هر کدام به‌صورت جدا چیده می‌شوند تا ترتیب همیشه ثابت بماند
   let moneyVals = []; // مبلغ‌های خام این محاسبه، برای تشخیص نیاز به رند کردن
   function setMoney(id, n) {
     moneyVals.push(n);
-    document.getElementById(id).innerHTML = '<bdi>تومان</bdi> <bdi>' + fmt(roundOn ? roundNice(n) : n) + '</bdi>';
+    const el = document.getElementById(id);
+    if (el.children.length !== 2) el.innerHTML = '<bdi>تومان</bdi> <bdi></bdi>';
+    tween(el.children[1], fmt(roundOn ? roundNice(n) : n));
   }
 
   function readField(el, name) {
@@ -718,7 +757,11 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   function calc() {
     updateDiscEnabled();
     moneyVals = [];
+    const cards = [outPrice, outProfit, outCost, outDisc];
+    const wasHidden = cards.map(c => c.hidden);
+    cards.forEach((c, i) => { if (wasHidden[i]) resetTween(c); });
     calcCore();
+    cards.forEach((c, i) => { if (wasHidden[i] && !c.hidden) playIn(c); });
     // دکمه رند کردن فقط وقتی نتیجه‌ای نمایش داده شده و دست‌کم یکی از مبلغ‌ها رند نیست دیده می‌شود
     const noResult = outPrice.hidden && outProfit.hidden && outCost.hidden && outDisc.hidden;
     const needsRound = moneyVals.some(n => Math.abs(roundNice(n) - n) >= 0.005);
