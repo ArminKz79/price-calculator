@@ -872,6 +872,20 @@ document.documentElement.setAttribute("data-accent",rd())})()</script>
   document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => applyTab(b.dataset.tab)));
   applyTab('sell');
 
+  // جابه‌جایی بین فیلدها با فلش بالا/پایین کیبورد (فقط فیلدهای قابل‌مشاهده‌ی تب فعلی)
+  document.querySelector('.card').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
+    const inp = e.target.closest && e.target.closest('input');
+    if (!inp) return;
+    const list = Array.from(document.querySelectorAll('.card .field:not([hidden]) input'));
+    const i = list.indexOf(inp);
+    if (i < 0) return;
+    e.preventDefault();
+    const next = list[i + (e.key === 'ArrowDown' ? 1 : -1)];
+    if (next) { next.focus(); try { next.select(); } catch (_) {} }
+  });
+
   // تم روشن/تاریک/سیستم + رنگ تأکید (منطق عیناً از برنامه‌ی دیگر)
   const $ = i => document.getElementById(i);
 const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
